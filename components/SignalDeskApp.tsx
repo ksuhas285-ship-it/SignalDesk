@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -150,6 +150,29 @@ function MetricTooltip({ text }: { text: string }) {
       </span>
     </span>
   );
+}
+
+async function playHumanNeuralVoice(utterance: SpeechSynthesisUtterance) {
+  try {
+    const rawLang = (utterance.lang || "en-IN").toLowerCase();
+    const lang = rawLang.startsWith("kn") ? "kn" : rawLang.startsWith("hi") ? "hi" : rawLang.startsWith("mr") ? "mr" : "en";
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: utterance.text, lang }),
+    });
+    if (!res.ok) throw new Error("Fallback to browser TTS");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    audio.onended = () => {
+      URL.revokeObjectURL(url);
+      utterance.onend?.(new SpeechSynthesisEvent("end", { utterance }));
+    };
+    await audio.play();
+  } catch {
+    playHumanNeuralVoice(utterance);
+  }
 }
 
 export default function SignalDeskApp() {
@@ -369,7 +392,7 @@ export default function SignalDeskApp() {
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
     setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+    playHumanNeuralVoice(utter);
   }
 
   const sectorChartData = portfolio
@@ -427,7 +450,7 @@ export default function SignalDeskApp() {
               className="px-2.5 py-1 rounded bg-[#0F1721] border border-[#B6F36B]/40 text-[#B6F36B] hover:bg-[#B6F36B]/10 flex items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B6F36B]"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              {redTeamStats ? `RED-TEAM ${redTeamStats.passed}/${redTeamStats.total}` : 'RED-TEAM —'}
+              {redTeamStats ? `RED-TEAM ${redTeamStats.passed}/${redTeamStats.total}` : 'RED-TEAM â€”'}
             </button>
             <span
               className={`px-2.5 py-1 rounded border flex items-center gap-1.5 ${
@@ -454,7 +477,7 @@ export default function SignalDeskApp() {
             </button>
             {runtimeMetrics && (
               <span className="hidden md:inline-flex px-2.5 py-1 rounded bg-[#0F1721] border border-[#1E293B] text-[#94A3B8]">
-                {runtimeMetrics.latency_ms_avg}ms &bull; {runtimeMetrics.tokens_in + runtimeMetrics.tokens_out} tok &bull; ₹
+                {runtimeMetrics.latency_ms_avg}ms &bull; {runtimeMetrics.tokens_in + runtimeMetrics.tokens_out} tok &bull; â‚¹
                 {(runtimeMetrics.estimated_cost_inr ?? 0).toFixed(2)}
               </span>
             )}
@@ -573,7 +596,7 @@ export default function SignalDeskApp() {
                   <div>
                     <div className="text-[11px] text-[#94A3B8]">LAST CLOSE</div>
                     <div className="text-lg font-bold text-white">
-                      {analysis.last_close > 0 ? `₹${analysis.last_close.toLocaleString('en-IN')}` : 'Unavailable'}
+                      {analysis.last_close > 0 ? `â‚¹${analysis.last_close.toLocaleString('en-IN')}` : 'Unavailable'}
                     </div>
                     <div className="mt-0.5 text-[10px] text-[#94A3B8]">{analysis.last_market_date || 'No date'}</div>
                   </div>
@@ -581,7 +604,7 @@ export default function SignalDeskApp() {
                   <div>
                     <div className="text-[11px] text-[#94A3B8]">REQUEST COST</div>
                     <div className="text-sm text-[#E8EDF3]">
-                      {analysis.request_telemetry.total_tokens} tok &bull; ₹{analysis.request_telemetry.estimated_cost_inr.toFixed(2)}
+                      {analysis.request_telemetry.total_tokens} tok &bull; â‚¹{analysis.request_telemetry.estimated_cost_inr.toFixed(2)}
                     </div>
                     <div className="text-[10px] text-[#94A3B8]">{analysis.request_telemetry.latency_ms} ms</div>
                   </div>
@@ -628,9 +651,9 @@ export default function SignalDeskApp() {
                       <div className="flex rounded-lg overflow-hidden border border-[#334155] text-xs font-mono">
                         {[
                           { id: 'en', label: 'English' },
-                          { id: 'hi', label: 'हिन्दी' },
-                          { id: 'kn', label: 'ಕನ್ನಡ' },
-                          { id: 'mr', label: 'मराठी' },
+                          { id: 'hi', label: 'à¤¹à¤¿à¤¨à¥à¤¦à¥€' },
+                          { id: 'kn', label: 'à²•à²¨à³à²¨à²¡' },
+                          { id: 'mr', label: 'à¤®à¤°à¤¾à¤ à¥€' },
                         ].map((opt) => (
                           <button
                             key={opt.id}
@@ -765,7 +788,7 @@ export default function SignalDeskApp() {
                       <div className="p-4 rounded-lg bg-[#080D13] border border-[#1E293B] space-y-2">
                         <div className="text-xs font-mono text-[#94A3B8] uppercase">
                           DETERMINISTIC PROBABILITY ADJUSTMENTS
-                          <MetricTooltip text="Final probabilities are always calculated by deterministic bounded code—never guessed by an LLM." />
+                          <MetricTooltip text="Final probabilities are always calculated by deterministic bounded codeâ€”never guessed by an LLM." />
                         </div>
                         {analysis.adjustments.length ? (
                           <div className="space-y-1.5 text-xs font-mono">
@@ -898,7 +921,7 @@ export default function SignalDeskApp() {
                   Live Market Shock &amp; Dual-Track Verify-First Engine
                 </h2>
                 <p className="text-xs text-[#94A3B8] mt-1">
-                  Test verified macro releases (Committed update ±6 pp), unverified claims (What-If Conditional ±10 pp),
+                  Test verified macro releases (Committed update Â±6 pp), unverified claims (What-If Conditional Â±10 pp),
                   fake fraud rumours (Verify &amp; Hold), or paraphrased prompt injections (Blocked).
                 </p>
               </div>
@@ -944,7 +967,7 @@ export default function SignalDeskApp() {
                   <div className="rounded-lg border border-[#B6F36B]/30 bg-[#B6F36B]/5 px-3 py-2">
                     <div className="text-[10px] font-mono text-[#B6F36B] font-bold">DUAL-TRACK POLICY</div>
                     <div className="text-[11px] text-[#CBD5E1] mt-0.5">
-                      Verified → Committed (±6pp). Unverified → What-If only.
+                      Verified â†’ Committed (Â±6pp). Unverified â†’ What-If only.
                     </div>
                   </div>
                 </div>
@@ -1136,7 +1159,7 @@ export default function SignalDeskApp() {
                         {/* Portfolio Before -> After Summary */}
                         <div className="p-3 rounded-lg bg-[#080D13] border border-[#1E293B] text-xs font-mono flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[#94A3B8]">
-                            Portfolio Deployed: {item.portfolio_before.invested_pct}% →{' '}
+                            Portfolio Deployed: {item.portfolio_before.invested_pct}% â†’{' '}
                             <strong className="text-white">{item.portfolio_after.invested_pct}%</strong> | Cash:{' '}
                             {item.portfolio_after.cash_pct}%
                           </span>
@@ -1162,7 +1185,7 @@ export default function SignalDeskApp() {
                   Risk-Managed Paper Portfolio (Rank-Tilt + Empirical Covariance)
                 </h2>
                 <p className="text-xs text-[#94A3B8]">
-                  Minimum 5 active holdings with hard limits: ≤15% single stock, ≤35% sector, ≥20% cash buffer, ≤12% stress drawdown.
+                  Minimum 5 active holdings with hard limits: â‰¤15% single stock, â‰¤35% sector, â‰¥20% cash buffer, â‰¤12% stress drawdown.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1225,7 +1248,7 @@ export default function SignalDeskApp() {
                       {portfolio.positions.length} stocks &bull; {portfolio.portfolio_beta}x
                     </div>
                     <div className="text-[11px] text-[#94A3B8] mt-1">
-                      Cash buffer: {portfolio.cash_pct}% (₹{portfolio.cash_inr.toLocaleString('en-IN')})
+                      Cash buffer: {portfolio.cash_pct}% (â‚¹{portfolio.cash_inr.toLocaleString('en-IN')})
                     </div>
                   </div>
                 </section>
@@ -1370,7 +1393,7 @@ export default function SignalDeskApp() {
                             {pos.active_tilt_pct >= 0 ? '+' : ''}
                             {pos.active_tilt_pct.toFixed(1)}%
                           </td>
-                          <td className="py-2.5 pr-3 text-white">₹{pos.capital_inr.toLocaleString('en-IN')}</td>
+                          <td className="py-2.5 pr-3 text-white">â‚¹{pos.capital_inr.toLocaleString('en-IN')}</td>
                           <td className="py-2.5 pr-3 text-[#CBD5E1]">{pos.shares}</td>
                           <td className="py-2.5 pr-3 text-[#B6F36B]">{(pos.p_final * 100).toFixed(1)}%</td>
                           <td className="py-2.5 pr-3 text-[#94A3B8]">
@@ -1408,7 +1431,7 @@ export default function SignalDeskApp() {
                           <span>
                             Est. Portfolio P&amp;L:{' '}
                             <strong className={st.portfolio_pnl_pct < 0 ? 'text-[#FF5C5C]' : 'text-[#B6F36B]'}>
-                              {st.portfolio_pnl_pct}% (₹{st.portfolio_pnl_inr.toLocaleString('en-IN')})
+                              {st.portfolio_pnl_pct}% (â‚¹{st.portfolio_pnl_inr.toLocaleString('en-IN')})
                             </strong>
                           </span>
                           <span className="text-[#94A3B8]">Worst: {st.worst_holding}</span>
@@ -1433,11 +1456,11 @@ export default function SignalDeskApp() {
                 </div>
                 <div className="text-3xl font-bold font-mono text-white mt-1">{calibration.brier_score}</div>
                 <div className="text-xs text-[#CBD5E1] mt-1">
-                  OOS Accuracy: <strong>{calibration.oos_accuracy_pct ?? '—'}%</strong> &bull; Skill:{' '}
+                  OOS Accuracy: <strong>{calibration.oos_accuracy_pct ?? 'â€”'}%</strong> &bull; Skill:{' '}
                   <strong>{calibration.brier_skill_pct}%</strong>
                 </div>
                 <div className="text-[11px] text-[#94A3B8] mt-1">
-                  Baseline 0.25000 &bull; Log loss {calibration.log_loss ?? '—'}
+                  Baseline 0.25000 &bull; Log loss {calibration.log_loss ?? 'â€”'}
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-[#0F1721] border border-[#1E293B]">
@@ -1446,13 +1469,13 @@ export default function SignalDeskApp() {
                   {calibration.train_samples} / {calibration.test_samples}
                 </div>
                 <div className="text-xs text-[#94A3B8] mt-1">
-                  {calibration.walk_forward_folds?.length ?? '—'} folds &bull; {calibration.purge_gap_sessions ?? 20}-session purge
+                  {calibration.walk_forward_folds?.length ?? 'â€”'} folds &bull; {calibration.purge_gap_sessions ?? 20}-session purge
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-[#0F1721] border border-[#B6F36B]/40">
                 <div className="text-xs font-mono text-[#94A3B8]">ADVERSARIAL RED-TEAM SCORE</div>
                 <div className="text-3xl font-bold font-mono text-[#B6F36B] mt-1">
-                  {redTeamStats ? `${redTeamStats.passed} / ${redTeamStats.total}` : '—'}
+                  {redTeamStats ? `${redTeamStats.passed} / ${redTeamStats.total}` : 'â€”'}
                 </div>
                 <div className="text-xs text-[#CBD5E1] mt-1">
                   {redTeamStats
@@ -1463,11 +1486,11 @@ export default function SignalDeskApp() {
               <div className="p-4 rounded-xl bg-[#0F1721] border border-[#1E293B]">
                 <div className="text-xs font-mono text-[#94A3B8]">LLM COST &amp; LATENCY TELEMETRY</div>
                 <div className="text-2xl font-bold font-mono text-white mt-1">
-                  ₹{(runtimeMetrics?.estimated_cost_inr ?? 0).toFixed(2)}
+                  â‚¹{(runtimeMetrics?.estimated_cost_inr ?? 0).toFixed(2)}
                 </div>
                 <div className="text-xs text-[#94A3B8] mt-1">
                   {runtimeMetrics
-                    ? `${runtimeMetrics.calls} calls · ${runtimeMetrics.tokens_in + runtimeMetrics.tokens_out} tok · ${runtimeMetrics.latency_ms_avg}ms avg`
+                    ? `${runtimeMetrics.calls} calls Â· ${runtimeMetrics.tokens_in + runtimeMetrics.tokens_out} tok Â· ${runtimeMetrics.latency_ms_avg}ms avg`
                     : 'No API calls recorded yet.'}
                 </div>
               </div>
