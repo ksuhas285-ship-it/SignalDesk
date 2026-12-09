@@ -77,7 +77,7 @@ function QuoteCard({ quote, active, onClick }: { quote: MarketQuote; active: boo
 }
 
 export default function MarketPulse({ selectedStock }: Props) {
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date('2026-12-09T09:15:00+05:30'));
   const [chartSymbol, setChartSymbol] = useState<MarketSymbol>('NIFTY50');
   const [snapshot, setSnapshot] = useState<MarketSnapshot | null>(null);
   const [upstoxSamples, setUpstoxSamples] = useState<Record<string, IntradayPoint[]>>({});
@@ -92,7 +92,7 @@ export default function MarketPulse({ selectedStock }: Props) {
   const statusStyle = SESSION_STYLE[session.phase] ?? SESSION_STYLE.closed;
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    setNow(new Date()); const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
 
