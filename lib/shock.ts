@@ -763,7 +763,7 @@ export async function evaluateMarketShock(input: {
         name: `${mechanism.replace('_', ' ').toUpperCase()} (${verified ? 'Verified' : 'What-If'})`,
         description: input.text.slice(0, 140),
         marketShockPct: mkt,
-        sectorMult: mults,
+        sectorMult: mults as Record<string, number>,
       };
     } else if (mechanism === 'fraud_allegation' || mechanism === 'regulatory_penalty') {
       liveShockScenario = {
