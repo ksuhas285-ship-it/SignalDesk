@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SignalDesk — Autonomous Multi-Agent Indian Equity Research Desk',
+  title: 'SignalDesk — Live Indian Market Intelligence & Research Desk',
   description:
-    'Evidence-grounded multi-agent research desk for NSE equities with deterministic claim verification, prompt-injection quarantine, walk-forward calibration, and risk-managed paper portfolios.',
+    'Live Indian market session monitoring, source-verified multi-agent equity research, manipulation resistance, probabilistic forecasts, and risk-managed paper portfolios.',
 };
 
 export default function RootLayout({
@@ -13,8 +13,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#0B0F14] text-[#E8EDF3] antialiased selection:bg-[#3DDC97]/25 selection:text-[#3DDC97]">
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-[#080D13] text-[#F3F6FA] antialiased selection:bg-[#B6F36B]/25 selection:text-[#B6F36B]"
+      >
         {children}
       </body>
     </html>

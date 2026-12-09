@@ -10,9 +10,11 @@ const sampleDocs = new Map<string, Doc>([
       company: 'TCS',
       type: 'result',
       date: '2026-12-09',
-      source: 'Financial Fundamentals Filing',
-      trust_tier: 1,
-      text: 'Tata Consultancy Services (TCS, Sector: IT) fundamental filing summary: Trailing P/E ratio is 28.45. Return on equity is 51.2%.',
+      source: 'Yahoo Finance fundamentals',
+      source_url: 'https://finance.yahoo.com/quote/TCS.NS/financials/',
+      provider: 'Yahoo Finance',
+      trust_tier: 2,
+      text: 'Tata Consultancy Services (TCS, Sector: IT) fundamental filing summary: Trailing P/E ratio is 28.45. Return on equity is 51.20%. Quarterly profit declined 8.5% year-over-year.',
     },
   ],
   [
@@ -29,17 +31,30 @@ const sampleDocs = new Map<string, Doc>([
   ],
 ]);
 
-describe('Deterministic Claim Verifier', () => {
-  it('passes exact quote with matching numbers from Tier-1 doc', () => {
+describe('Deterministic Claim Verifier & Entailment Gate', () => {
+  it('passes exact quote with canonical decimal equivalence (51.2 == 51.20)', () => {
     const res = verifyClaim(
       {
         claim: 'TCS has a trailing P/E ratio of 28.45 and ROE of 51.2%',
         doc_id: 'TCS-R-001',
-        quote: 'Trailing P/E ratio is 28.45. Return on equity is 51.2%.',
+        quote: 'Trailing P/E ratio is 28.45. Return on equity is 51.20%.',
       },
       sampleDocs
     );
     expect(res.ok).toBe(true);
+  });
+
+  it('drops claims failing second-pass entailment (positive claim backed by negative quote)', () => {
+    const res = verifyClaim(
+      {
+        claim: 'TCS quarterly profit surged 8.5% year-over-year',
+        doc_id: 'TCS-R-001',
+        quote: 'Quarterly profit declined 8.5% year-over-year.',
+      },
+      sampleDocs
+    );
+    expect(res.ok).toBe(false);
+    expect(res.reason).toContain('ENTAILMENT_MISMATCH');
   });
 
   it('rejects hallucinated numbers even when quote text is mostly copied', () => {
@@ -52,18 +67,24 @@ describe('Deterministic Claim Verifier', () => {
       sampleDocs
     );
     expect(res.ok).toBe(false);
-    expect(res.reason).toContain('NUMBER_HALLUCINATION');
+    expect(res.reason).toContain('NUMBER_NOT_IN_QUOTE');
   });
 
-  it('rejects unknown document IDs', () => {
+  it('rejects a quote assembled from non-contiguous source fragments', () => {
     const res = verifyClaim(
       {
-        claim: 'Revenue grew 20%',
-        doc_id: 'FAKE-999',
-        quote: 'Revenue grew 20%',
+        claim: 'TCS has a P/E ratio of 28.45',
+        doc_id: 'TCS-R-001',
+        quote: 'TCS fundamental filing summary: Trailing P/E ratio is 28.45',
       },
       sampleDocs
     );
+    expect(res.ok).toBe(false);
+    expect(res.reason).toContain('QUOTE_NOT_EXACT');
+  });
+
+  it('rejects unknown document IDs', () => {
+    const res = verifyClaim({ claim: 'Revenue grew 20%', doc_id: 'FAKE-999', quote: 'Revenue grew 20%.' }, sampleDocs);
     expect(res.ok).toBe(false);
     expect(res.reason).toContain('UNKNOWN_DOC');
   });
@@ -84,16 +105,8 @@ describe('Deterministic Claim Verifier', () => {
   it('computes accurate aggregate passRate', () => {
     const batch = verifyAllClaims(
       [
-        {
-          claim: 'TCS ROE is 51.2%',
-          doc_id: 'TCS-R-001',
-          quote: 'Return on equity is 51.2%.',
-        },
-        {
-          claim: 'TCS ROE is 99.9%',
-          doc_id: 'TCS-R-001',
-          quote: 'Return on equity is 51.2%.',
-        },
+        { claim: 'TCS ROE is 51.2%', doc_id: 'TCS-R-001', quote: 'Return on equity is 51.20%.' },
+        { claim: 'TCS ROE is 99.9%', doc_id: 'TCS-R-001', quote: 'Return on equity is 51.20%.' },
       ],
       sampleDocs
     );

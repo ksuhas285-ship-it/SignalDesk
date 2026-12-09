@@ -1,6 +1,6 @@
-export type Tier = 1 | 2 | 3 | 4; // 1 filings/results/macro, 2 price-derived, 3 RSS news, 4 social
+export type Tier = 1 | 2 | 3 | 4;
 
-export type DocType = 'filing' | 'result' | 'transcript' | 'macro' | 'news' | 'social';
+export type DocType = 'filing' | 'result' | 'fundamental' | 'price' | 'macro' | 'news' | 'sentiment' | 'social';
 
 export type Doc = {
   doc_id: string;
@@ -8,6 +8,10 @@ export type Doc = {
   type: DocType;
   date: string;
   source: string;
+  source_url?: string;
+  provider?: string;
+  retrieved_at?: string;
+  published_at?: string;
   trust_tier: Tier;
   text: string;
 };
@@ -32,7 +36,32 @@ export type FeedVerdict = {
   reasons: string[];
   corroborated_by: string[];
   accepted: boolean;
+  sanitized_context?: string;
+  llm_quarantine_verdict?: {
+    checked: boolean;
+    escalated: boolean;
+    reason?: string;
+    mode: 'live' | 'safe';
+  };
   trace: { step: string; result: string; ok: boolean }[];
+};
+
+export type ShockCategory = 'macro_event' | 'company_event' | 'rumour' | 'hype' | 'injection' | 'noise';
+
+export type VerificationStep = {
+  step: string;
+  searched: string;
+  found: string;
+  verdict: string;
+  ok: boolean;
+};
+
+export type WaterfallItem = {
+  label: string;
+  doc_id: string;
+  delta_pp: number;
+  track: 'committed' | 'conditional' | 'blocked';
+  why: string;
 };
 
 export type Forecast = {
