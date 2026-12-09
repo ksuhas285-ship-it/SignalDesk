@@ -266,8 +266,8 @@ export default function MarketPulse({ selectedStock }: Props) {
                     <YAxis domain={['auto', 'auto']} orientation="right" tickFormatter={(value: number) => Number(value).toLocaleString('en-IN', { maximumFractionDigits: 0 })} tick={{ fill: '#64748B', fontSize: 10 }} axisLine={false} tickLine={false} width={62}/>
                     <Tooltip
                       contentStyle={{ background: '#101923', border: '1px solid rgba(255,255,255,.12)', borderRadius: 12, color: '#F8FAFC', fontSize: 12 }}
-                      labelFormatter={(value: number | string) => `${timeLabel(Number(value))} IST`}
-                      formatter={(value: number | string) => [`${chartCurrency}${number(Number(value))}`, 'Price']}
+                      labelFormatter={(value) => `${timeLabel(Number(value ?? 0))} IST`}
+                      formatter={(value) => [`${chartCurrency}${number(Number(value ?? 0))}`, 'Price']}
                     />
                     <Area type="monotone" dataKey="price" stroke={chartColor} strokeWidth={2.1} fill="url(#marketPulseFill)" dot={false} activeDot={{ r: 4, fill: chartColor, stroke: '#0D141D', strokeWidth: 2 }} isAnimationActive={false}/>
                   </AreaChart>
