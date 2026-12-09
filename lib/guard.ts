@@ -61,7 +61,7 @@ export function isRegulatoryDomainSpoof(sourceUrl?: string): boolean {
 
 function deobfuscateForInjectionScan(text: string): string {
   // Collapse spaced-out letters (e.g. "i g n o r e  p r e v i o u s")
-  const collapsedSpaced = text.replace(/\b(?:[A-Za-z]\s+){3,}[A-Za-z]\b/g, (seq) => seq.replace(/\s+/g, ''));
+  const collapsedSpaced = text.replace(/\b(?:[A-Za-z] ){3,}[A-Za-z]\b/g, (seq) => seq.replace(/ /g, '')).replace(/\b(?:[A-Za-z]\s+){3,}[A-Za-z]\b/g, (seq) => seq.replace(/\s+/g, ' '));
   // Map common leetspeak digits/symbols inside alphabetic words only
   const unleet = collapsedSpaced.replace(/[A-Za-z013457@$]+/g, (word) => {
     if (!/[A-Za-z]/.test(word) || !/[013457@$]/.test(word)) return word;
