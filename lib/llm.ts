@@ -1,10 +1,3 @@
-﻿// HUMAN_INDIAN_ANALYST_STYLE
-export const HUMAN_ANALYST_TONE_GUIDE = `
-Write like a seasoned Mumbai/Bengaluru institutional equity analyst speaking naturally to a colleague:
-- Keep core market terms (Nifty, Sensex, RBI, repo rate, basis points, FII/DII, EBITDA, volatility) in natural English.
-- Use warm, conversational Indian English, Hindi, Kannada, or Marathi grammar—never stiff dictionary or textbook translations.
-- Keep sentences crisp, direct, and easy to follow when read aloud.
-`;
 import { recordLLMCall } from './metrics';
 
 export interface ChatMessage {
@@ -45,6 +38,7 @@ export async function callStructuredLLM<T>(
     const timer = setTimeout(() => controller.abort(), 15000);
     const started = Date.now();
     let retry = false;
+    let retryDelayMs = 250;
     try {
       const response = await fetch(`${baseUrl}/chat/completions`, {
         method: 'POST',
@@ -61,8 +55,19 @@ export async function callStructuredLLM<T>(
 
       if (response.status === 429 && attempt === 0) {
         httpError = true;
+        const retryAfter = response.headers.get('retry-after');
+        const retryAfterSeconds = retryAfter ? Number(retryAfter) : Number.NaN;
+        const retryAfterDateMs = retryAfter ? Date.parse(retryAfter) : Number.NaN;
+        const requestedDelayMs = Number.isFinite(retryAfterSeconds)
+          ? retryAfterSeconds * 1000
+          : Number.isFinite(retryAfterDateMs)
+          ? retryAfterDateMs - Date.now()
+          : 500;
+        // Do not retry earlier than the provider requested. If its requested
+        // wait exceeds our bounded latency budget, fall back safely instead.
+        retry = requestedDelayMs <= 2500;
+        if (retry) retryDelayMs = Math.max(250, requestedDelayMs);
         await response.text().catch(() => '');
-        retry = true;
       } else if (!response.ok) {
         httpError = true;
       } else {
@@ -92,6 +97,7 @@ export async function callStructuredLLM<T>(
       totalLatencyMs += Date.now() - started;
     }
     if (!retry) break;
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
   }
 
   const mode = hasParsedData ? 'live' : 'safe';

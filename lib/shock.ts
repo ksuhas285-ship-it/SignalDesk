@@ -11,6 +11,7 @@ export type ShockMechanism =
   | 'earnings_beat'
   | 'earnings_miss'
   | 'oil_spike'
+  | 'fii_outflow'
   | 'neutral';
 
 export interface VerifiedPrimaryFixture {
@@ -75,6 +76,15 @@ const SECTOR_TRANSMISSION: Record<Exclude<ShockMechanism, 'fraud_allegation' | '
     Insurance: 0.02,
     IT: 0.015,
     Pharma: 0.01,
+  },
+  fii_outflow: {
+    Banking: -0.045,
+    IT: -0.025,
+    Pharma: -0.02,
+    Auto: -0.04,
+    FMCG: -0.015,
+    'Energy & Telecom': -0.035,
+    Metals: -0.05,
   },
   oil_spike: {
     Auto: -0.06,
@@ -144,6 +154,9 @@ function extractCanonicalNums(value: string): Set<string> {
 
 export function detectShockMechanism(text: string): ShockMechanism {
   const t = text.toLowerCase();
+  if (/\b(fii|foreign institutional investors?)\b.{0,40}\b(outflow|sell[- ]?off|selling)\b|\b(outflow|sell[- ]?off)\b.{0,40}\b(fii|foreign institutional investors?)\b/i.test(t)) {
+    return 'fii_outflow';
+  }
   if (/(?:raises?|hikes?|increases?|hiked|raised)\s+(?:the\s+)?(?:policy\s+)?repo\s+rate|\brepo\s+rate\s+(?:hike|hiked|increased|raised)|\brate\s+hike\b|\bmonetary\s+tightening\b/i.test(t)) {
     return 'rate_hike';
   }
@@ -182,7 +195,7 @@ export function classifyShockItem(text: string, verdict: FeedVerdict): {
   if (verdict.label === 'rumour' || mechanism === 'fraud_allegation') {
     return { category: 'rumour', mechanism: mechanism === 'neutral' ? 'fraud_allegation' : mechanism };
   }
-  if (mechanism === 'rate_hike' || mechanism === 'rate_cut' || mechanism === 'oil_spike') {
+  if (mechanism === 'rate_hike' || mechanism === 'rate_cut' || mechanism === 'oil_spike' || mechanism === 'fii_outflow') {
     return { category: 'macro_event', mechanism };
   }
   if (mechanism === 'earnings_beat' || mechanism === 'earnings_miss' || mechanism === 'regulatory_penalty') {
@@ -217,6 +230,10 @@ export function computeTransmissionDelta(
       rawDelta: raw,
       why: `Crude oil supply shock transmission on ${sector} (${raw >= 0 ? '+' : ''}${(raw * 100).toFixed(1)} pp modeled impact).`,
     };
+  }
+  if (mechanism === 'fii_outflow') {
+    const raw = SECTOR_TRANSMISSION.fii_outflow[sector] ?? -0.03;
+    return { rawDelta: raw, why: `FII outflow sensitivity assumption for ${sector} (${(raw * 100).toFixed(1)} pp). Scenario assumption only; not a fitted causal estimate.` };
   }
   if (mechanism === 'fraud_allegation') {
     if (!isTargetCompany) return { rawDelta: 0, why: 'Company-specific allegation; no direct transmission to unrelated ticker.' };
@@ -277,18 +294,60 @@ const PRIMARY_HOSTS = [
   { host: 'pib.gov.in', provider: 'PIB' as const, type: 'macro' as const },
 ];
 
+function canonicalPrimaryUrl(rawUrl?: string): string | null {
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || (parsed.port && parsed.port !== '443')) return null;
+    parsed.hash = '';
+    return parsed.toString();
+  } catch { return null; }
+}
+
 function matchesOfflinePrimaryFixture(text: string, sourceUrl?: string): VerifiedPrimaryFixture | null {
-  const norm = normalizeMatchText(text);
-  const nums = extractCanonicalNums(text);
-  for (const fx of VERIFIED_PRIMARY_FIXTURES) {
-    const urlExact = Boolean(sourceUrl && sourceUrl.trim().toLowerCase() === fx.source_url.toLowerCase());
-    const termHits = fx.key_terms.filter((t) => norm.includes(t)).length;
-    const numsMatch = fx.required_numbers.every((n) => nums.has(n));
-    if ((urlExact && termHits >= 3 && numsMatch) || (termHits === fx.key_terms.length && numsMatch)) {
-      return fx;
-    }
+  const submittedUrl = canonicalPrimaryUrl(sourceUrl);
+  if (!submittedUrl) return null;
+  for (const fixture of VERIFIED_PRIMARY_FIXTURES) {
+    if (canonicalPrimaryUrl(fixture.source_url) !== submittedUrl) continue;
+    // Fixture promotion requires the complete exact archive passage, not keyword overlap.
+    if (normalizeMatchText(text) === normalizeMatchText(fixture.text)) return fixture;
   }
   return null;
+}
+
+function isApprovedPrimaryUrl(rawUrl: string): { url: URL; provider: (typeof PRIMARY_HOSTS)[number] } | null {
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443')) return null;
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    const provider = PRIMARY_HOSTS.find((entry) => host === entry.host);
+    return provider ? { url, provider } : null;
+  } catch { return null; }
+}
+
+async function readResponseTextLimited(response: Response, limitBytes: number): Promise<string> {
+  const declaredLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > limitBytes) throw new Error('Primary-source response exceeds size limit.');
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limitBytes) {
+        await reader.cancel();
+        throw new Error('Primary-source response exceeds size limit.');
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const joined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { joined.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(joined);
 }
 
 async function fetchLivePrimaryCheck(sourceUrl: string | undefined, submittedText: string): Promise<{
@@ -298,63 +357,55 @@ async function fetchLivePrimaryCheck(sourceUrl: string | undefined, submittedTex
   finalUrl?: string;
   detail: string;
 }> {
-  if (!sourceUrl) {
-    return { matched: false, detail: 'No official regulatory URL provided.' };
-  }
-  if (isRegulatoryDomainSpoof(sourceUrl)) {
-    return { matched: false, detail: `Blocked lookalike regulatory domain (${sourceUrl}).` };
-  }
-  let parsed: URL;
-  try {
-    parsed = new URL(sourceUrl);
-  } catch {
-    return { matched: false, detail: 'Invalid URL syntax.' };
-  }
-  const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
-  const primary = PRIMARY_HOSTS.find((p) => host === p.host || host.endsWith(`.${p.host}`));
-  if (!primary) {
-    return { matched: false, detail: `Domain ${host} is not an official Tier-1 Indian regulatory domain.` };
-  }
-  if (process.env.NODE_ENV === 'test') {
-    return { matched: false, detail: `Live HTTPS fetch to ${host} skipped in unit-test mode.` };
-  }
+  if (!sourceUrl) return { matched: false, detail: 'No official regulatory URL provided.' };
+  if (isRegulatoryDomainSpoof(sourceUrl)) return { matched: false, detail: `Blocked lookalike regulatory domain (${sourceUrl}).` };
+  const approved = isApprovedPrimaryUrl(sourceUrl);
+  if (!approved) return { matched: false, detail: 'URL must use HTTPS on an approved official Indian regulator/exchange domain, without credentials or a custom port.' };
+  if (process.env.NODE_ENV === 'test') return { matched: false, detail: `Live HTTPS fetch to ${approved.url.hostname} skipped in unit-test mode.` };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const resp = await fetch(parsed.toString(), {
-      headers: { 'User-Agent': 'SignalDesk/1.0 Promptwaves verification agent', Accept: 'text/html,application/xhtml+xml' },
-      cache: 'no-store',
-      redirect: 'follow',
-      signal: controller.signal,
-    });
-    if (!resp.ok) return { matched: false, detail: `${primary.provider} returned HTTP ${resp.status}.` };
-    const html = (await resp.text()).slice(0, 1_000_000);
-    const pageText = normalizeMatchText(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' '));
-    const subText = normalizeMatchText(submittedText);
-    const tokens = [...new Set(subText.split(' ').filter((w) => w.length >= 4))];
-    const matchedTokens = tokens.filter((w) => pageText.includes(w));
-    const subNums = [...extractCanonicalNums(submittedText)];
-    const pageNums = extractCanonicalNums(pageText);
-    const numsOk = subNums.every((n) => pageNums.has(n));
-    if (matchedTokens.length >= 3 && matchedTokens.length / Math.max(1, tokens.length) >= 0.7 && numsOk) {
-      return {
-        matched: true,
-        provider: primary.provider,
-        type: primary.type,
-        finalUrl: resp.url,
-        detail: `Fetched live ${primary.provider} page and content-matched ${matchedTokens.length}/${tokens.length} key terms & all numbers.`,
-      };
+    let currentUrl = approved.url;
+    let response: Response | null = null;
+    for (let hop = 0; hop <= 3; hop++) {
+      response = await fetch(currentUrl.toString(), {
+        headers: { 'User-Agent': 'SignalDesk/1.0 Promptwaves verification agent', Accept: 'text/html,application/xhtml+xml,text/plain' },
+        cache: 'no-store', redirect: 'manual', signal: controller.signal,
+      });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get('location');
+      await response.body?.cancel().catch(() => undefined);
+      if (!location || hop === 3) return { matched: false, detail: 'Official source redirected outside the permitted redirect policy.' };
+      const next = new URL(location, currentUrl);
+      if (!isApprovedPrimaryUrl(next.toString())) return { matched: false, detail: `Blocked redirect to non-approved destination (${next.hostname}).` };
+      currentUrl = next;
     }
-    return {
-      matched: false,
-      detail: `Fetched ${host} (${resp.status}), but page content did not corroborate submitted claim (${matchedTokens.length}/${tokens.length} terms matched).`,
-    };
-  } catch {
-    return { matched: false, detail: `Live fetch to ${host} timed out or blocked automated access.` };
-  } finally {
-    clearTimeout(timer);
-  }
+    if (!response || !response.ok) return { matched: false, detail: `${approved.provider.provider} returned HTTP ${response?.status ?? 'no response'}.` };
+    const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+    if (!(contentType.includes('text/html') || contentType.includes('text/plain') || contentType.includes('application/xhtml+xml'))) {
+      return { matched: false, detail: `Unsupported official-source content type (${contentType || 'missing'}).` };
+    }
+    const html = await readResponseTextLimited(response, 1_000_000);
+    const pageText = normalizeMatchText(html
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;|&#160;/gi, ' ')
+      .replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'"));
+    const submittedSentences = submittedText.split(/(?<=[.!?])\s+/)
+      .map((sentence) => normalizeMatchText(sentence))
+      .filter((sentence) => sentence.split(' ').filter((word) => word.length >= 3).length >= 3);
+    const matchedSentences = submittedSentences.filter((sentence) => pageText.includes(sentence));
+    const pageNumbers = extractCanonicalNums(pageText);
+    const numbersSupported = [...extractCanonicalNums(submittedText)].every((number) => pageNumbers.has(number));
+    const sentencesSupported = submittedSentences.length > 0 && matchedSentences.length === submittedSentences.length;
+    if (sentencesSupported && numbersSupported) {
+      return { matched: true, provider: approved.provider.provider, type: approved.provider.type, finalUrl: currentUrl.toString(), detail: `Retrieved official ${approved.provider.provider} content; every submitted factual sentence and numeric value matched a contiguous source passage.` };
+    }
+    return { matched: false, detail: `Retrieved ${currentUrl.hostname}, but the complete submitted claim was not present as contiguous source passages (sentences matched: ${matchedSentences.length}/${submittedSentences.length}; all numbers matched: ${numbersSupported}).` };
+  } catch (error) {
+    return { matched: false, detail: error instanceof Error && error.message.includes('size limit') ? 'Official source response exceeded the 1 MB verification limit.' : 'Live official-source fetch failed, timed out or was blocked; item remains unverified.' };
+  } finally { clearTimeout(timer); }
 }
 
 async function fetchGoogleNewsCorroboration(company: string, text: string): Promise<{
@@ -379,7 +430,7 @@ async function fetchGoogleNewsCorroboration(company: string, text: string): Prom
       signal: controller.signal,
     });
     if (!resp.ok) return { publishers: [], detail: `Google News RSS returned HTTP ${resp.status}.` };
-    const xml = await resp.text();
+    const xml = await readResponseTextLimited(resp, 250_000);
     const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0, 8);
     const publishers = new Set<string>();
     const claimNums = [...extractCanonicalNums(text)];
@@ -566,7 +617,7 @@ export async function evaluateMarketShock(input: {
       } else {
         // Step 3: Try Google News RSS corroboration (NOTE: fraud/rumour strictly requires Tier-1, NEVER promoted by RSS alone!)
         const newsCheck = await fetchGoogleNewsCorroboration(company, input.text);
-        const canPromoteViaNews =
+        const secondaryNewsCorroborated =
           category !== 'rumour' &&
           mechanism !== 'fraud_allegation' &&
           newsCheck.publishers.length >= 2;
@@ -578,27 +629,28 @@ export async function evaluateMarketShock(input: {
           verdict:
             category === 'rumour' || mechanism === 'fraud_allegation'
               ? 'HELD — FRAUD CLAIMS REQUIRE TIER-1 REGULATOR PROOF'
-              : canPromoteViaNews
-              ? `VERIFIED (${newsCheck.publishers.length} DISTINCT PUBLISHERS)`
+              : secondaryNewsCorroborated
+              ? `SECONDARY CONTEXT ONLY (${newsCheck.publishers.length} PUBLISHERS)`
               : 'UNCORROBORATED — WHAT-IF ONLY',
-          ok: canPromoteViaNews,
+          ok: false,
         });
 
-        if (canPromoteViaNews) {
-          verified = true;
+        if (secondaryNewsCorroborated) {
+          // RSS headline overlap is context, not primary-source event verification.
           finalDoc = {
             ...initialDoc,
-            doc_id: `CORROBORATED-FEED-${Date.now()}`,
+            doc_id: `SECONDARY-NEWS-${Date.now()}`,
             type: 'news',
+            source: `${initialDoc.source} (secondary headlines corroborated)`,
             provider: 'Google News RSS',
             source_url: 'https://news.google.com/',
             trust_tier: 3,
           };
-          verdict.accepted = true;
-          verdict.label = 'real';
-          verdict.risk = 0.22;
+          verdict.accepted = false;
+          verdict.label = 'unverified';
+          verdict.risk = Math.max(verdict.risk, 0.45);
           verdict.corroborated_by = newsCheck.publishers;
-          sourceVerification = `Corroborated across ${newsCheck.publishers.length} independent publishers (${newsCheck.publishers.join(', ')}) — promoted to Tier 3 evidence.`;
+          sourceVerification = `Secondary headline overlap across ${newsCheck.publishers.length} publishers (${newsCheck.publishers.join(', ')}); headlines alone do not verify the underlying event, so committed forecast is held.`;
         }
       }
     }
@@ -750,8 +802,8 @@ export async function evaluateMarketShock(input: {
   // Build live shock scenario for portfolio stress test
   let liveShockScenario: LiveShockScenarioInput | undefined;
   if (category !== 'injection' && category !== 'hype' && category !== 'noise') {
-    if (mechanism === 'rate_hike' || mechanism === 'rate_cut' || mechanism === 'oil_spike') {
-      const mkt = mechanism === 'rate_hike' ? -4.5 : mechanism === 'rate_cut' ? 3.5 : -6.0;
+    if (mechanism === 'rate_hike' || mechanism === 'rate_cut' || mechanism === 'oil_spike' || mechanism === 'fii_outflow') {
+      const mkt = mechanism === 'rate_hike' ? -4.5 : mechanism === 'rate_cut' ? 3.5 : mechanism === 'fii_outflow' ? -5.0 : -6.0;
       const mults =
         mechanism === 'rate_hike'
           ? { Banking: 1.5, Finance: 1.65, Auto: 1.3, IT: 0.65, Pharma: 0.55 }

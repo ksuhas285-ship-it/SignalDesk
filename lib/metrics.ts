@@ -1,3 +1,5 @@
+export type PipelineStage = 'guard' | 'search' | 'verify' | 'synthesis';
+
 export interface RuntimeMetrics {
   calls: number;
   live_successes: number;
@@ -14,9 +16,35 @@ export interface RuntimeMetrics {
   estimated_cost_usd: number | null;
   estimated_cost_inr: number | null;
   cost_basis: string;
+  pipeline_stages: Record<PipelineStage, { avg_ms: number; last_ms: number; samples: number }>;
+  claim_counts: { extracted: number; verified: number; blocked: number };
 }
 
 const USD_TO_INR = 84.5;
+
+const pipelineState: Record<PipelineStage, { totalMs: number; lastMs: number; samples: number }> = {
+  guard: { totalMs: 0, lastMs: 0, samples: 0 },
+  search: { totalMs: 0, lastMs: 0, samples: 0 },
+  verify: { totalMs: 0, lastMs: 0, samples: 0 },
+  synthesis: { totalMs: 0, lastMs: 0, samples: 0 },
+};
+const claimState = { extracted: 0, verified: 0, blocked: 0 };
+
+export function recordPipelineStage(stage: PipelineStage, latencyMs: number): void {
+  if (!Number.isFinite(latencyMs) || latencyMs < 0) return;
+  const current = pipelineState[stage];
+  current.totalMs += latencyMs;
+  current.lastMs = latencyMs;
+  current.samples += 1;
+}
+
+export function recordClaimVerification(extracted: number, verified: number): void {
+  const safeExtracted = Math.max(0, Math.floor(extracted));
+  const safeVerified = Math.max(0, Math.min(safeExtracted, Math.floor(verified)));
+  claimState.extracted += safeExtracted;
+  claimState.verified += safeVerified;
+  claimState.blocked += safeExtracted - safeVerified;
+}
 
 const state: RuntimeMetrics = {
   calls: 0,
@@ -34,6 +62,13 @@ const state: RuntimeMetrics = {
   estimated_cost_usd: 0,
   estimated_cost_inr: 0,
   cost_basis: 'deterministic-safe (zero LLM cost)',
+  pipeline_stages: {
+    guard: { avg_ms: 0, last_ms: 0, samples: 0 },
+    search: { avg_ms: 0, last_ms: 0, samples: 0 },
+    verify: { avg_ms: 0, last_ms: 0, samples: 0 },
+    synthesis: { avg_ms: 0, last_ms: 0, samples: 0 },
+  },
+  claim_counts: claimState,
 };
 
 function resolveRates(model: string): { input: number; output: number; basis: string } {
@@ -94,6 +129,12 @@ export function getRuntimeMetrics(): RuntimeMetrics & { latency_ms_avg: number; 
   return {
     ...state,
     latency_ms_avg: state.calls ? Math.round(state.latency_ms_total / state.calls) : 0,
+    pipeline_stages: Object.fromEntries(Object.entries(pipelineState).map(([key, value]) => [key, {
+      avg_ms: value.samples ? Math.round((value.totalMs / value.samples) * 100) / 100 : 0,
+      last_ms: Math.round(value.lastMs * 100) / 100,
+      samples: value.samples,
+    }])) as RuntimeMetrics['pipeline_stages'],
+    claim_counts: { ...claimState },
     note: `Estimated via ${state.cost_basis}. Set LLM_INPUT_USD_PER_1M & LLM_OUTPUT_USD_PER_1M for exact contract billing.`,
   };
 }

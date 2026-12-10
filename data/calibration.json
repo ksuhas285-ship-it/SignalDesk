@@ -1,21 +1,183 @@
 {
-  "generated_at": "2026-12-09T16:02:41.076863+00:00",
+  "generated_at": "2026-12-09T20:59:44.643222+00:00",
   "source": "Yahoo Finance historical OHLCV via yfinance; refreshed by scripts/preprocess.py",
   "horizon_weeks": 4,
   "horizon_sessions": 20,
   "target": "company 20-session return beats NIFTY 50",
-  "method": "expanding-window walk-forward (cross-sectional rank L2 logistic + OOS Platt/Isotonic calibration); 20-session purge",
+  "method": "expanding-window walk-forward with 20-session train purge and matured-OOS-label calibration gate (cross-sectional rank L2 logistic vs Random Forest challenger)",
   "calibrator_summary": "shrink_0.5",
   "train_samples": 7505,
   "test_samples": 4845,
   "split_date": "2025-09-26",
   "last_test_date": "2026-10-09",
   "base_rate": 0.5005,
-  "brier_score": 0.25214,
+  "brier_score": 0.25112,
   "brier_naive": 0.25,
-  "brier_skill_pct": -0.86,
-  "oos_accuracy_pct": 52.0,
-  "log_loss": 0.69758,
+  "brier_skill_pct": -0.45,
+  "oos_accuracy_pct": 50.3,
+  "log_loss": 0.69552,
+  "roc_auc": 0.51086,
+  "ece_10_bin": 0.018827,
+  "selected_model_metrics": {
+    "sample_count": 4845,
+    "positive_rate": 0.50052,
+    "brier": 0.251117,
+    "brier_skill_vs_0_25_pct": -0.447,
+    "log_loss": 0.695516,
+    "roc_auc": 0.51086,
+    "accuracy_pct": 50.26,
+    "ece_10_bin": 0.018827
+  },
+  "model_comparison": {
+    "selection_rule": "Select Random Forest only if it improves Brier by at least 0.001 on the first 70% of distinct OOS dates, does not worsen development log loss by more than 0.002, and development Brier is below the 0.25 always-0.5 reference. The final 30% of dates is evaluation-only and does not influence model selection.",
+    "selection_boundary_date": "2026-06-19",
+    "selected_model": "regularized_logistic_regression",
+    "all_oos": {
+      "logistic": {
+        "sample_count": 4845,
+        "positive_rate": 0.50052,
+        "brier": 0.251117,
+        "brier_skill_vs_0_25_pct": -0.447,
+        "log_loss": 0.695516,
+        "roc_auc": 0.51086,
+        "accuracy_pct": 50.26,
+        "ece_10_bin": 0.018827
+      },
+      "random_forest": {
+        "sample_count": 4845,
+        "positive_rate": 0.50052,
+        "brier": 0.255474,
+        "brier_skill_vs_0_25_pct": -2.19,
+        "log_loss": 0.705072,
+        "roc_auc": 0.52219,
+        "accuracy_pct": 52.84,
+        "ece_10_bin": 0.045307
+      }
+    },
+    "first_70_percent_selection_window": {
+      "logistic": {
+        "sample_count": 3382,
+        "positive_rate": 0.51153,
+        "brier": 0.251991,
+        "brier_skill_vs_0_25_pct": -0.796,
+        "log_loss": 0.6973,
+        "roc_auc": 0.49792,
+        "accuracy_pct": 48.29,
+        "ece_10_bin": 0.04329
+      },
+      "random_forest": {
+        "sample_count": 3382,
+        "positive_rate": 0.51153,
+        "brier": 0.25831,
+        "brier_skill_vs_0_25_pct": -3.324,
+        "log_loss": 0.71117,
+        "roc_auc": 0.51867,
+        "accuracy_pct": 53.16,
+        "ece_10_bin": 0.065513
+      }
+    },
+    "last_30_percent_time_holdout_evaluation_only": {
+      "logistic": {
+        "sample_count": 1463,
+        "positive_rate": 0.47505,
+        "brier": 0.249098,
+        "brier_skill_vs_0_25_pct": 0.361,
+        "log_loss": 0.69139,
+        "roc_auc": 0.56424,
+        "accuracy_pct": 54.82,
+        "ece_10_bin": 0.039666
+      },
+      "random_forest": {
+        "sample_count": 1463,
+        "positive_rate": 0.47505,
+        "brier": 0.248919,
+        "brier_skill_vs_0_25_pct": 0.433,
+        "log_loss": 0.690974,
+        "roc_auc": 0.52344,
+        "accuracy_pct": 52.08,
+        "ece_10_bin": 0.017998
+      }
+    },
+    "caution": "The model is selected only on the development window. Holdout results are reported once as a temporal evaluation, not used to tune thresholds or choose the model. Finite-sample uncertainty remains."
+  },
+  "regime_metrics": {
+    "by_market_regime": {
+      "negative_or_flat_60d_nifty": {
+        "sample_count": 2565,
+        "positive_rate": 0.51657,
+        "brier": 0.250589,
+        "brier_skill_vs_0_25_pct": -0.236,
+        "log_loss": 0.694397,
+        "roc_auc": 0.51807,
+        "accuracy_pct": 51.23,
+        "ece_10_bin": 0.00813
+      },
+      "positive_60d_nifty": {
+        "sample_count": 2280,
+        "positive_rate": 0.48246,
+        "brier": 0.251711,
+        "brier_skill_vs_0_25_pct": -0.684,
+        "log_loss": 0.696775,
+        "roc_auc": 0.48698,
+        "accuracy_pct": 49.17,
+        "ece_10_bin": 0.03086
+      }
+    },
+    "by_volatility_regime": {
+      "high": {
+        "sample_count": 1615,
+        "positive_rate": 0.51146,
+        "brier": 0.254189,
+        "brier_skill_vs_0_25_pct": -1.676,
+        "log_loss": 0.701974,
+        "roc_auc": 0.50384,
+        "accuracy_pct": 52.26,
+        "ece_10_bin": 0.018522
+      },
+      "low": {
+        "sample_count": 1615,
+        "positive_rate": 0.47554,
+        "brier": 0.250632,
+        "brier_skill_vs_0_25_pct": -0.253,
+        "log_loss": 0.694443,
+        "roc_auc": 0.46646,
+        "accuracy_pct": 46.87,
+        "ece_10_bin": 0.051475
+      },
+      "medium": {
+        "sample_count": 1615,
+        "positive_rate": 0.51455,
+        "brier": 0.24853,
+        "brier_skill_vs_0_25_pct": 0.588,
+        "log_loss": 0.69013,
+        "roc_auc": 0.53947,
+        "accuracy_pct": 51.64,
+        "ece_10_bin": 0.013146
+      }
+    },
+    "by_year": {
+      "2025": {
+        "sample_count": 1235,
+        "positive_rate": 0.50607,
+        "brier": 0.253056,
+        "brier_skill_vs_0_25_pct": -1.222,
+        "log_loss": 0.699438,
+        "roc_auc": 0.47278,
+        "accuracy_pct": 46.4,
+        "ece_10_bin": 0.067432
+      },
+      "2026": {
+        "sample_count": 3610,
+        "positive_rate": 0.49861,
+        "brier": 0.250454,
+        "brier_skill_vs_0_25_pct": -0.182,
+        "log_loss": 0.694174,
+        "roc_auc": 0.5331,
+        "accuracy_pct": 51.58,
+        "ece_10_bin": 0.016063
+      }
+    }
+  },
   "purge_gap_sessions": 20,
   "feature_weights": {
     "mom_60d": -0.2147,
@@ -23,6 +185,7 @@
     "cs_rank_rel_60d": 0.044,
     "down_vol_20d": 0.0672
   },
+  "feature_weight_type": "standardized_logistic_coefficients_not_causal_effects",
   "walk_forward_folds": [
     {
       "test_start": "2025-09-26",
@@ -31,8 +194,37 @@
       "test_rows": 380,
       "purge_sessions": 20,
       "calibrator": "initial_shrinkage",
-      "brier": 0.24826,
-      "accuracy_pct": 58.7
+      "brier": 0.248256,
+      "accuracy_pct": 58.68,
+      "logistic_calibrator": "initial_shrinkage",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.51053,
+        "brier": 0.248256,
+        "brier_skill_vs_0_25_pct": 0.698,
+        "log_loss": 0.689652,
+        "roc_auc": 0.55277,
+        "accuracy_pct": 58.68,
+        "ece_10_bin": 0.075331
+      },
+      "random_forest_calibrator": "initial_shrinkage",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.51053,
+        "brier": 0.244068,
+        "brier_skill_vs_0_25_pct": 2.373,
+        "log_loss": 0.681196,
+        "roc_auc": 0.63061,
+        "accuracy_pct": 55.79,
+        "ece_10_bin": 0.042589
+      },
+      "calibration_history_rows": 0,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": null,
+      "train_last_feature_date": "2025-08-28",
+      "last_training_label_end_date": "2025-09-25",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2025-10-28",
@@ -40,9 +232,38 @@
       "train_rows": 2660,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "isotonic_shrunk",
-      "brier": 0.28564,
-      "accuracy_pct": 32.1
+      "calibrator": "initial_shrinkage",
+      "brier": 0.254259,
+      "accuracy_pct": 30.26,
+      "logistic_calibrator": "initial_shrinkage",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.54474,
+        "brier": 0.254259,
+        "brier_skill_vs_0_25_pct": -1.704,
+        "log_loss": 0.701666,
+        "roc_auc": 0.30225,
+        "accuracy_pct": 30.26,
+        "ece_10_bin": 0.208931
+      },
+      "random_forest_calibrator": "initial_shrinkage",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.54474,
+        "brier": 0.247488,
+        "brier_skill_vs_0_25_pct": 1.005,
+        "log_loss": 0.688132,
+        "roc_auc": 0.62605,
+        "accuracy_pct": 58.68,
+        "ece_10_bin": 0.067992
+      },
+      "calibration_history_rows": 0,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": null,
+      "train_last_feature_date": "2025-09-25",
+      "last_training_label_end_date": "2025-10-27",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2025-11-26",
@@ -50,9 +271,38 @@
       "train_rows": 3040,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "platt",
-      "brier": 0.25103,
-      "accuracy_pct": 49.2
+      "calibrator": "isotonic_shrunk",
+      "brier": 0.25646,
+      "accuracy_pct": 51.05,
+      "logistic_calibrator": "isotonic_shrunk",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.48158,
+        "brier": 0.25646,
+        "brier_skill_vs_0_25_pct": -2.584,
+        "log_loss": 0.706656,
+        "roc_auc": 0.50153,
+        "accuracy_pct": 51.05,
+        "ece_10_bin": 0.064799
+      },
+      "random_forest_calibrator": "isotonic_shrunk",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.48158,
+        "brier": 0.29325,
+        "brier_skill_vs_0_25_pct": -17.3,
+        "log_loss": 0.786998,
+        "roc_auc": 0.4418,
+        "accuracy_pct": 46.84,
+        "ece_10_bin": 0.169289
+      },
+      "calibration_history_rows": 380,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2025-11-25",
+      "train_last_feature_date": "2025-10-27",
+      "last_training_label_end_date": "2025-11-25",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2025-12-24",
@@ -60,9 +310,38 @@
       "train_rows": 3420,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "shrink_0.15",
-      "brier": 0.25,
-      "accuracy_pct": 56.6
+      "calibrator": "platt",
+      "brier": 0.251791,
+      "accuracy_pct": 46.84,
+      "logistic_calibrator": "platt",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.46842,
+        "brier": 0.251791,
+        "brier_skill_vs_0_25_pct": -0.716,
+        "log_loss": 0.696734,
+        "roc_auc": 0.51613,
+        "accuracy_pct": 46.84,
+        "ece_10_bin": 0.052267
+      },
+      "random_forest_calibrator": "isotonic_shrunk",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.46842,
+        "brier": 0.288251,
+        "brier_skill_vs_0_25_pct": -15.3,
+        "log_loss": 0.774395,
+        "roc_auc": 0.38695,
+        "accuracy_pct": 40.79,
+        "ece_10_bin": 0.164181
+      },
+      "calibration_history_rows": 760,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2025-12-23",
+      "train_last_feature_date": "2025-11-25",
+      "last_training_label_end_date": "2025-12-23",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-01-23",
@@ -71,8 +350,37 @@
       "test_rows": 380,
       "purge_sessions": 20,
       "calibrator": "shrink_0.15",
-      "brier": 0.24936,
-      "accuracy_pct": 48.7
+      "brier": 0.249364,
+      "accuracy_pct": 48.68,
+      "logistic_calibrator": "shrink_0.15",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.46842,
+        "brier": 0.249364,
+        "brier_skill_vs_0_25_pct": 0.254,
+        "log_loss": 0.691875,
+        "roc_auc": 0.58905,
+        "accuracy_pct": 48.68,
+        "ece_10_bin": 0.037562
+      },
+      "random_forest_calibrator": "shrink_0.15",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.46842,
+        "brier": 0.250405,
+        "brier_skill_vs_0_25_pct": -0.162,
+        "log_loss": 0.693958,
+        "roc_auc": 0.4988,
+        "accuracy_pct": 51.05,
+        "ece_10_bin": 0.033645
+      },
+      "calibration_history_rows": 1140,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-01-22",
+      "train_last_feature_date": "2025-12-23",
+      "last_training_label_end_date": "2026-01-22",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-02-23",
@@ -80,9 +388,38 @@
       "train_rows": 4180,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "shrink_0.5",
-      "brier": 0.2465,
-      "accuracy_pct": 51.8
+      "calibrator": "shrink_0.15",
+      "brier": 0.248537,
+      "accuracy_pct": 51.84,
+      "logistic_calibrator": "shrink_0.15",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.49474,
+        "brier": 0.248537,
+        "brier_skill_vs_0_25_pct": 0.585,
+        "log_loss": 0.690219,
+        "roc_auc": 0.65104,
+        "accuracy_pct": 51.84,
+        "ece_10_bin": 0.016523
+      },
+      "random_forest_calibrator": "shrink_0.15",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.49474,
+        "brier": 0.246461,
+        "brier_skill_vs_0_25_pct": 1.415,
+        "log_loss": 0.686066,
+        "roc_auc": 0.67422,
+        "accuracy_pct": 63.42,
+        "ece_10_bin": 0.122006
+      },
+      "calibration_history_rows": 1520,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-02-20",
+      "train_last_feature_date": "2026-01-22",
+      "last_training_label_end_date": "2026-02-20",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-03-24",
@@ -91,8 +428,37 @@
       "test_rows": 380,
       "purge_sessions": 20,
       "calibrator": "shrink_0.5",
-      "brier": 0.25261,
-      "accuracy_pct": 53.2
+      "brier": 0.252615,
+      "accuracy_pct": 53.16,
+      "logistic_calibrator": "shrink_0.5",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.51053,
+        "brier": 0.252615,
+        "brier_skill_vs_0_25_pct": -1.046,
+        "log_loss": 0.698444,
+        "roc_auc": 0.43867,
+        "accuracy_pct": 53.16,
+        "ece_10_bin": 0.026756
+      },
+      "random_forest_calibrator": "shrink_0.15",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.51053,
+        "brier": 0.250226,
+        "brier_skill_vs_0_25_pct": -0.09,
+        "log_loss": 0.693599,
+        "roc_auc": 0.49019,
+        "accuracy_pct": 53.95,
+        "ece_10_bin": 0.025328
+      },
+      "calibration_history_rows": 1900,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-03-23",
+      "train_last_feature_date": "2026-02-20",
+      "last_training_label_end_date": "2026-03-23",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-04-27",
@@ -100,9 +466,38 @@
       "train_rows": 4940,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "isotonic_shrunk",
-      "brier": 0.24759,
-      "accuracy_pct": 55.3
+      "calibrator": "shrink_0.5",
+      "brier": 0.250095,
+      "accuracy_pct": 49.74,
+      "logistic_calibrator": "shrink_0.5",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.52895,
+        "brier": 0.250095,
+        "brier_skill_vs_0_25_pct": -0.038,
+        "log_loss": 0.693332,
+        "roc_auc": 0.53462,
+        "accuracy_pct": 49.74,
+        "ece_10_bin": 0.035862
+      },
+      "random_forest_calibrator": "shrink_0.5",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.52895,
+        "brier": 0.248788,
+        "brier_skill_vs_0_25_pct": 0.485,
+        "log_loss": 0.690829,
+        "roc_auc": 0.55674,
+        "accuracy_pct": 61.05,
+        "ece_10_bin": 0.089624
+      },
+      "calibration_history_rows": 2280,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-04-24",
+      "train_last_feature_date": "2026-03-23",
+      "last_training_label_end_date": "2026-04-24",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-05-26",
@@ -110,9 +505,38 @@
       "train_rows": 5320,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "shrink_0.15",
-      "brier": 0.24999,
-      "accuracy_pct": 51.8
+      "calibrator": "isotonic_shrunk",
+      "brier": 0.256646,
+      "accuracy_pct": 45.53,
+      "logistic_calibrator": "isotonic_shrunk",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.6,
+        "brier": 0.256646,
+        "brier_skill_vs_0_25_pct": -2.658,
+        "log_loss": 0.707501,
+        "roc_auc": 0.49867,
+        "accuracy_pct": 45.53,
+        "ece_10_bin": 0.102224
+      },
+      "random_forest_calibrator": "shrink_0.5",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.6,
+        "brier": 0.254258,
+        "brier_skill_vs_0_25_pct": -1.703,
+        "log_loss": 0.702059,
+        "roc_auc": 0.51176,
+        "accuracy_pct": 47.63,
+        "ece_10_bin": 0.113423
+      },
+      "calibration_history_rows": 2660,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-05-25",
+      "train_last_feature_date": "2026-04-24",
+      "last_training_label_end_date": "2026-05-25",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-06-24",
@@ -121,8 +545,37 @@
       "test_rows": 380,
       "purge_sessions": 20,
       "calibrator": "shrink_0.15",
-      "brier": 0.24711,
-      "accuracy_pct": 61.6
+      "brier": 0.247108,
+      "accuracy_pct": 61.58,
+      "logistic_calibrator": "shrink_0.15",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.56842,
+        "brier": 0.247108,
+        "brier_skill_vs_0_25_pct": 1.157,
+        "log_loss": 0.687361,
+        "roc_auc": 0.70836,
+        "accuracy_pct": 61.58,
+        "ece_10_bin": 0.109374
+      },
+      "random_forest_calibrator": "isotonic_shrunk",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.56842,
+        "brier": 0.248118,
+        "brier_skill_vs_0_25_pct": 0.753,
+        "log_loss": 0.689385,
+        "roc_auc": 0.603,
+        "accuracy_pct": 56.05,
+        "ece_10_bin": 0.082226
+      },
+      "calibration_history_rows": 3040,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-06-23",
+      "train_last_feature_date": "2026-05-25",
+      "last_training_label_end_date": "2026-06-23",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-07-23",
@@ -130,9 +583,38 @@
       "train_rows": 6080,
       "test_rows": 380,
       "purge_sessions": 20,
-      "calibrator": "shrink_0.5",
-      "brier": 0.25008,
-      "accuracy_pct": 53.2
+      "calibrator": "shrink_0.15",
+      "brier": 0.249966,
+      "accuracy_pct": 53.16,
+      "logistic_calibrator": "shrink_0.15",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.45526,
+        "brier": 0.249966,
+        "brier_skill_vs_0_25_pct": 0.014,
+        "log_loss": 0.69308,
+        "roc_auc": 0.50088,
+        "accuracy_pct": 53.16,
+        "ece_10_bin": 0.042658
+      },
+      "random_forest_calibrator": "shrink_0.15",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.45526,
+        "brier": 0.249672,
+        "brier_skill_vs_0_25_pct": 0.131,
+        "log_loss": 0.692491,
+        "roc_auc": 0.49792,
+        "accuracy_pct": 52.11,
+        "ece_10_bin": 0.041566
+      },
+      "calibration_history_rows": 3420,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-07-22",
+      "train_last_feature_date": "2026-06-23",
+      "last_training_label_end_date": "2026-07-22",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-08-20",
@@ -141,8 +623,37 @@
       "test_rows": 380,
       "purge_sessions": 20,
       "calibrator": "shrink_0.5",
-      "brier": 0.24619,
-      "accuracy_pct": 57.1
+      "brier": 0.246185,
+      "accuracy_pct": 57.11,
+      "logistic_calibrator": "shrink_0.5",
+      "logistic": {
+        "sample_count": 380,
+        "positive_rate": 0.40789,
+        "brier": 0.246185,
+        "brier_skill_vs_0_25_pct": 1.526,
+        "log_loss": 0.685509,
+        "roc_auc": 0.61689,
+        "accuracy_pct": 57.11,
+        "ece_10_bin": 0.087359
+      },
+      "random_forest_calibrator": "shrink_0.5",
+      "random_forest": {
+        "sample_count": 380,
+        "positive_rate": 0.40789,
+        "brier": 0.242324,
+        "brier_skill_vs_0_25_pct": 3.071,
+        "log_loss": 0.677692,
+        "roc_auc": 0.59435,
+        "accuracy_pct": 59.47,
+        "ece_10_bin": 0.080548
+      },
+      "calibration_history_rows": 3800,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-08-19",
+      "train_last_feature_date": "2026-07-22",
+      "last_training_label_end_date": "2026-08-19",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     },
     {
       "test_start": "2026-09-18",
@@ -151,40 +662,69 @@
       "test_rows": 285,
       "purge_sessions": 20,
       "calibrator": "shrink_0.5",
-      "brier": 0.25395,
-      "accuracy_pct": 44.2
+      "brier": 0.253948,
+      "accuracy_pct": 44.21,
+      "logistic_calibrator": "shrink_0.5",
+      "logistic": {
+        "sample_count": 285,
+        "positive_rate": 0.45614,
+        "brier": 0.253948,
+        "brier_skill_vs_0_25_pct": -1.579,
+        "log_loss": 0.701061,
+        "roc_auc": 0.42526,
+        "accuracy_pct": 44.21,
+        "ece_10_bin": 0.074144
+      },
+      "random_forest_calibrator": "shrink_0.3",
+      "random_forest": {
+        "sample_count": 285,
+        "positive_rate": 0.45614,
+        "brier": 0.258648,
+        "brier_skill_vs_0_25_pct": -3.459,
+        "log_loss": 0.71049,
+        "roc_auc": 0.30424,
+        "accuracy_pct": 35.79,
+        "ece_10_bin": 0.161083
+      },
+      "calibration_history_rows": 4180,
+      "calibration_labels_matured_before_test": true,
+      "latest_calibration_label_end_date": "2026-09-17",
+      "train_last_feature_date": "2026-08-19",
+      "last_training_label_end_date": "2026-09-17",
+      "purge_invariant_pass": true,
+      "selected_model": "regularized_logistic_regression"
     }
   ],
   "reliability_bins": [
     {
       "bin": "<44%",
-      "predicted": 0.3373,
-      "observed": 0.4324,
+      "predicted": 0.344,
+      "observed": 0.6757,
       "count": 37
     },
     {
       "bin": "44-48%",
-      "predicted": 0.464,
-      "observed": 0.5546,
-      "count": 476
+      "predicted": 0.4636,
+      "observed": 0.4646,
+      "count": 480
     },
     {
       "bin": "48-52%",
-      "predicted": 0.5008,
-      "observed": 0.4927,
-      "count": 3140
+      "predicted": 0.5014,
+      "observed": 0.4902,
+      "count": 3262
     },
     {
       "bin": "52-56%",
-      "predicted": 0.5367,
-      "observed": 0.5253,
-      "count": 870
+      "predicted": 0.5342,
+      "observed": 0.5542,
+      "count": 839
     },
     {
       "bin": ">56%",
-      "predicted": 0.5946,
-      "observed": 0.4379,
-      "count": 322
+      "predicted": 0.6062,
+      "observed": 0.4978,
+      "count": 227
     }
   ],
   "priors": {
@@ -224,25 +764,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 53.6,
-          "contribution_pp": -0.71
+          "contribution_pp": -0.71,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 21.1,
-          "contribution_pp": -0.6
+          "contribution_pp": -0.6,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 21.1,
-          "contribution_pp": -0.6
+          "contribution_pp": -0.6,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 59.4,
-          "contribution_pp": -0.43
+          "contribution_pp": -0.43,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -261,25 +805,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 72.6,
-          "contribution_pp": -2.88
+          "contribution_pp": -2.88,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 78.9,
-          "contribution_pp": 0.27
+          "contribution_pp": 0.27,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 78.9,
-          "contribution_pp": 0.27
+          "contribution_pp": 0.27,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 66.9,
-          "contribution_pp": 0.31
+          "contribution_pp": 0.31,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -298,25 +846,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 76.1,
-          "contribution_pp": -3.6
+          "contribution_pp": -3.6,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 94.7,
-          "contribution_pp": 0.47
+          "contribution_pp": 0.47,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 94.7,
-          "contribution_pp": 0.47
+          "contribution_pp": 0.47,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 62.5,
-          "contribution_pp": -0.01
+          "contribution_pp": -0.01,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -335,25 +887,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 69.9,
-          "contribution_pp": -2.88
+          "contribution_pp": -2.88,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 73.7,
-          "contribution_pp": 0.25
+          "contribution_pp": 0.25,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 73.7,
-          "contribution_pp": 0.25
+          "contribution_pp": 0.25,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 64.8,
-          "contribution_pp": 0.18
+          "contribution_pp": 0.18,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -372,25 +928,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 73.8,
-          "contribution_pp": -3.54
+          "contribution_pp": -3.54,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 84.2,
-          "contribution_pp": 0.38
+          "contribution_pp": 0.38,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 84.2,
-          "contribution_pp": 0.38
+          "contribution_pp": 0.38,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 63.0,
-          "contribution_pp": 0.03
+          "contribution_pp": 0.03,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -409,25 +969,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 61.9,
-          "contribution_pp": -2.72
+          "contribution_pp": -2.72,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 47.4,
-          "contribution_pp": -0.1
+          "contribution_pp": -0.1,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 47.4,
-          "contribution_pp": -0.1
+          "contribution_pp": -0.1,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 62.1,
-          "contribution_pp": -0.07
+          "contribution_pp": -0.07,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -446,25 +1010,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 63.2,
-          "contribution_pp": -2.45
+          "contribution_pp": -2.45,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 57.9,
-          "contribution_pp": 0.08
+          "contribution_pp": 0.08,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 57.9,
-          "contribution_pp": 0.08
+          "contribution_pp": 0.08,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 63.5,
-          "contribution_pp": 0.1
+          "contribution_pp": 0.1,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -483,25 +1051,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 51.0,
-          "contribution_pp": -0.08
+          "contribution_pp": -0.08,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 15.8,
-          "contribution_pp": -0.7
+          "contribution_pp": -0.7,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 15.8,
-          "contribution_pp": -0.7
+          "contribution_pp": -0.7,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 57.0,
-          "contribution_pp": -0.75
+          "contribution_pp": -0.75,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -520,25 +1092,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 65.2,
-          "contribution_pp": -2.9
+          "contribution_pp": -2.9,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 63.2,
-          "contribution_pp": 0.16
+          "contribution_pp": 0.16,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 63.2,
-          "contribution_pp": 0.16
+          "contribution_pp": 0.16,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 57.9,
-          "contribution_pp": -0.51
+          "contribution_pp": -0.51,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -557,25 +1133,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 65.9,
-          "contribution_pp": -2.76
+          "contribution_pp": -2.76,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 68.4,
-          "contribution_pp": 0.22
+          "contribution_pp": 0.22,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 68.4,
-          "contribution_pp": 0.22
+          "contribution_pp": 0.22,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 59.0,
-          "contribution_pp": -0.36
+          "contribution_pp": -0.36,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -594,25 +1174,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 55.5,
-          "contribution_pp": -1.17
+          "contribution_pp": -1.17,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 36.8,
-          "contribution_pp": -0.3
+          "contribution_pp": -0.3,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 36.8,
-          "contribution_pp": -0.3
+          "contribution_pp": -0.3,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 60.8,
-          "contribution_pp": -0.25
+          "contribution_pp": -0.25,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -631,25 +1215,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 55.0,
-          "contribution_pp": -0.54
+          "contribution_pp": -0.54,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 31.6,
-          "contribution_pp": -0.21
+          "contribution_pp": -0.21,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 31.6,
-          "contribution_pp": -0.21
+          "contribution_pp": -0.21,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 67.0,
-          "contribution_pp": 0.3
+          "contribution_pp": 0.3,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -668,25 +1256,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 81.6,
-          "contribution_pp": -4.14
+          "contribution_pp": -4.14,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 100.0,
-          "contribution_pp": 0.5
+          "contribution_pp": 0.5,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 100.0,
-          "contribution_pp": 0.5
+          "contribution_pp": 0.5,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 65.1,
-          "contribution_pp": 0.18
+          "contribution_pp": 0.18,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -705,25 +1297,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 57.0,
-          "contribution_pp": -1.54
+          "contribution_pp": -1.54,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 42.1,
-          "contribution_pp": -0.2
+          "contribution_pp": -0.2,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 42.1,
-          "contribution_pp": -0.2
+          "contribution_pp": -0.2,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 62.3,
-          "contribution_pp": -0.04
+          "contribution_pp": -0.04,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -742,25 +1338,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 53.9,
-          "contribution_pp": -0.78
+          "contribution_pp": -0.78,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 26.3,
-          "contribution_pp": -0.5
+          "contribution_pp": -0.5,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 26.3,
-          "contribution_pp": -0.5
+          "contribution_pp": -0.5,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 61.8,
-          "contribution_pp": -0.11
+          "contribution_pp": -0.11,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -779,25 +1379,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 31.0,
-          "contribution_pp": 2.12
+          "contribution_pp": 2.12,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 5.3,
-          "contribution_pp": -0.4
+          "contribution_pp": -0.4,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 5.3,
-          "contribution_pp": -0.4
+          "contribution_pp": -0.4,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 62.4,
-          "contribution_pp": -0.01
+          "contribution_pp": -0.01,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -816,25 +1420,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 75.3,
-          "contribution_pp": -3.71
+          "contribution_pp": -3.71,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 89.5,
-          "contribution_pp": 0.44
+          "contribution_pp": 0.44,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 89.5,
-          "contribution_pp": 0.44
+          "contribution_pp": 0.44,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 61.5,
-          "contribution_pp": -0.09
+          "contribution_pp": -0.09,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -853,25 +1461,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 45.2,
-          "contribution_pp": 0.25
+          "contribution_pp": 0.25,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 10.5,
-          "contribution_pp": -0.15
+          "contribution_pp": -0.15,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 10.5,
-          "contribution_pp": -0.15
+          "contribution_pp": -0.15,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 70.3,
-          "contribution_pp": 0.19
+          "contribution_pp": 0.19,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     },
@@ -890,25 +1502,29 @@
           "feature": "mom_60d",
           "label": "60-session price reversal",
           "rank_pct": 62.2,
-          "contribution_pp": -2.29
+          "contribution_pp": -2.29,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_mom_60d",
           "label": "Cross-sectional 60d momentum rank",
           "rank_pct": 52.6,
-          "contribution_pp": -0.0
+          "contribution_pp": -0.0,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "cs_rank_rel_60d",
           "label": "Cross-sectional NIFTY-relative rank",
           "rank_pct": 52.6,
-          "contribution_pp": -0.0
+          "contribution_pp": -0.0,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         },
         {
           "feature": "down_vol_20d",
           "label": "20-session downside volatility premium",
           "rank_pct": 64.8,
-          "contribution_pp": 0.23
+          "contribution_pp": 0.23,
+          "interpretation": "approximate feature-direction attribution; not a causal effect"
         }
       ]
     }
@@ -918,18 +1534,18 @@
     "end_date": "2026-10-09",
     "trading_sessions": 255,
     "rebalance_count": 13,
-    "portfolio_total_return_pct": -5.22,
+    "portfolio_total_return_pct": -6.94,
     "nifty_total_return_pct": -9.52,
-    "portfolio_ann_return_pct": -5.16,
+    "portfolio_ann_return_pct": -6.86,
     "nifty_ann_return_pct": -9.42,
-    "portfolio_ann_vol_pct": 11.53,
+    "portfolio_ann_vol_pct": 11.65,
     "nifty_ann_vol_pct": 13.4,
-    "portfolio_sharpe": -0.88,
+    "portfolio_sharpe": -1.02,
     "nifty_sharpe": -1.08,
-    "portfolio_sortino": -1.18,
-    "portfolio_max_drawdown_pct": -11.78,
+    "portfolio_sortino": -1.38,
+    "portfolio_max_drawdown_pct": -12.66,
     "nifty_max_drawdown_pct": -15.56,
-    "drawdown_reduction_pct": 3.78,
+    "drawdown_reduction_pct": 2.9,
     "equity_curve": [
       {
         "date": "2025-09-26",
@@ -968,426 +1584,426 @@
       },
       {
         "date": "2025-10-28",
-        "portfolio_nav": 104.41,
+        "portfolio_nav": 104.32,
         "nifty_nav": 104.2,
-        "drawdown_pct": -0.2,
+        "drawdown_pct": -0.29,
         "nifty_drawdown_pct": -0.11
       },
       {
         "date": "2025-11-03",
-        "portfolio_nav": 104.56,
+        "portfolio_nav": 104.11,
         "nifty_nav": 103.51,
-        "drawdown_pct": -0.53,
+        "drawdown_pct": -0.84,
         "nifty_drawdown_pct": -1.12
       },
       {
         "date": "2025-11-10",
-        "portfolio_nav": 103.64,
+        "portfolio_nav": 102.55,
         "nifty_nav": 102.75,
-        "drawdown_pct": -1.41,
+        "drawdown_pct": -2.32,
         "nifty_drawdown_pct": -1.84
       },
       {
         "date": "2025-11-14",
-        "portfolio_nav": 105.1,
+        "portfolio_nav": 104.17,
         "nifty_nav": 104.09,
-        "drawdown_pct": -0.01,
+        "drawdown_pct": -0.78,
         "nifty_drawdown_pct": -0.55
       },
       {
         "date": "2025-11-20",
-        "portfolio_nav": 105.72,
+        "portfolio_nav": 104.45,
         "nifty_nav": 105.23,
-        "drawdown_pct": 0.0,
+        "drawdown_pct": -0.51,
         "nifty_drawdown_pct": 0.0
       },
       {
         "date": "2025-11-26",
-        "portfolio_nav": 105.5,
+        "portfolio_nav": 104.12,
         "nifty_nav": 105.28,
-        "drawdown_pct": -0.21,
+        "drawdown_pct": -0.83,
         "nifty_drawdown_pct": 0.0
       },
       {
         "date": "2025-12-02",
-        "portfolio_nav": 105.64,
+        "portfolio_nav": 104.23,
         "nifty_nav": 104.59,
-        "drawdown_pct": -0.2,
+        "drawdown_pct": -0.72,
         "nifty_drawdown_pct": -0.7
       },
       {
         "date": "2025-12-08",
-        "portfolio_nav": 105.05,
+        "portfolio_nav": 102.9,
         "nifty_nav": 104.3,
-        "drawdown_pct": -0.76,
+        "drawdown_pct": -2.0,
         "nifty_drawdown_pct": -0.97
       },
       {
         "date": "2025-12-12",
-        "portfolio_nav": 104.98,
+        "portfolio_nav": 103.33,
         "nifty_nav": 104.64,
-        "drawdown_pct": -0.82,
+        "drawdown_pct": -1.58,
         "nifty_drawdown_pct": -0.64
       },
       {
         "date": "2025-12-18",
-        "portfolio_nav": 104.49,
+        "portfolio_nav": 102.58,
         "nifty_nav": 103.72,
-        "drawdown_pct": -1.29,
+        "drawdown_pct": -2.3,
         "nifty_drawdown_pct": -1.53
       },
       {
         "date": "2025-12-24",
-        "portfolio_nav": 105.67,
+        "portfolio_nav": 103.6,
         "nifty_nav": 105.03,
-        "drawdown_pct": -0.17,
+        "drawdown_pct": -1.33,
         "nifty_drawdown_pct": -0.28
       },
       {
         "date": "2025-12-31",
-        "portfolio_nav": 105.25,
+        "portfolio_nav": 103.18,
         "nifty_nav": 104.98,
-        "drawdown_pct": -0.58,
+        "drawdown_pct": -1.73,
         "nifty_drawdown_pct": -0.33
       },
       {
         "date": "2026-01-06",
-        "portfolio_nav": 104.41,
+        "portfolio_nav": 102.36,
         "nifty_nav": 105.17,
-        "drawdown_pct": -1.37,
+        "drawdown_pct": -2.51,
         "nifty_drawdown_pct": -0.57
       },
       {
         "date": "2026-01-12",
-        "portfolio_nav": 102.85,
+        "portfolio_nav": 100.83,
         "nifty_nav": 103.61,
-        "drawdown_pct": -2.84,
+        "drawdown_pct": -3.97,
         "nifty_drawdown_pct": -2.04
       },
       {
         "date": "2026-01-19",
-        "portfolio_nav": 101.8,
+        "portfolio_nav": 99.8,
         "nifty_nav": 102.79,
-        "drawdown_pct": -3.83,
+        "drawdown_pct": -4.95,
         "nifty_drawdown_pct": -2.82
       },
       {
         "date": "2026-01-23",
-        "portfolio_nav": 99.86,
+        "portfolio_nav": 97.9,
         "nifty_nav": 100.63,
-        "drawdown_pct": -5.66,
+        "drawdown_pct": -6.75,
         "nifty_drawdown_pct": -4.86
       },
       {
         "date": "2026-01-30",
-        "portfolio_nav": 100.4,
+        "portfolio_nav": 98.43,
         "nifty_nav": 101.73,
-        "drawdown_pct": -5.15,
+        "drawdown_pct": -6.25,
         "nifty_drawdown_pct": -3.83
       },
       {
         "date": "2026-02-05",
-        "portfolio_nav": 102.69,
+        "portfolio_nav": 100.68,
         "nifty_nav": 103.02,
-        "drawdown_pct": -2.99,
+        "drawdown_pct": -4.11,
         "nifty_drawdown_pct": -2.6
       },
       {
         "date": "2026-02-11",
-        "portfolio_nav": 103.97,
+        "portfolio_nav": 101.93,
         "nifty_nav": 104.27,
-        "drawdown_pct": -1.78,
+        "drawdown_pct": -2.92,
         "nifty_drawdown_pct": -1.42
       },
       {
         "date": "2026-02-17",
-        "portfolio_nav": 104.43,
+        "portfolio_nav": 102.38,
         "nifty_nav": 103.35,
-        "drawdown_pct": -1.35,
+        "drawdown_pct": -2.49,
         "nifty_drawdown_pct": -2.29
       },
       {
         "date": "2026-02-23",
-        "portfolio_nav": 104.58,
+        "portfolio_nav": 102.53,
         "nifty_nav": 103.3,
-        "drawdown_pct": -1.2,
+        "drawdown_pct": -2.34,
         "nifty_drawdown_pct": -2.34
       },
       {
         "date": "2026-02-27",
-        "portfolio_nav": 102.22,
+        "portfolio_nav": 100.21,
         "nifty_nav": 101.16,
-        "drawdown_pct": -3.44,
+        "drawdown_pct": -4.55,
         "nifty_drawdown_pct": -4.37
       },
       {
         "date": "2026-03-06",
-        "portfolio_nav": 100.65,
+        "portfolio_nav": 98.68,
         "nifty_nav": 98.23,
-        "drawdown_pct": -4.91,
+        "drawdown_pct": -6.01,
         "nifty_drawdown_pct": -7.13
       },
       {
         "date": "2026-03-12",
-        "portfolio_nav": 98.26,
+        "portfolio_nav": 96.33,
         "nifty_nav": 94.97,
-        "drawdown_pct": -7.17,
+        "drawdown_pct": -8.25,
         "nifty_drawdown_pct": -10.21
       },
       {
         "date": "2026-03-18",
-        "portfolio_nav": 98.91,
+        "portfolio_nav": 96.96,
         "nifty_nav": 95.53,
-        "drawdown_pct": -6.57,
+        "drawdown_pct": -7.65,
         "nifty_drawdown_pct": -9.69
       },
       {
         "date": "2026-03-24",
-        "portfolio_nav": 96.59,
+        "portfolio_nav": 94.7,
         "nifty_nav": 92.05,
-        "drawdown_pct": -8.75,
+        "drawdown_pct": -9.81,
         "nifty_drawdown_pct": -12.98
       },
       {
         "date": "2026-04-01",
-        "portfolio_nav": 96.26,
+        "portfolio_nav": 94.37,
         "nifty_nav": 91.12,
-        "drawdown_pct": -9.06,
+        "drawdown_pct": -10.12,
         "nifty_drawdown_pct": -13.86
       },
       {
         "date": "2026-04-08",
-        "portfolio_nav": 101.29,
+        "portfolio_nav": 99.3,
         "nifty_nav": 96.41,
-        "drawdown_pct": -4.32,
+        "drawdown_pct": -5.42,
         "nifty_drawdown_pct": -8.85
       },
       {
         "date": "2026-04-15",
-        "portfolio_nav": 101.17,
+        "portfolio_nav": 99.18,
         "nifty_nav": 97.35,
-        "drawdown_pct": -4.43,
+        "drawdown_pct": -5.53,
         "nifty_drawdown_pct": -7.97
       },
       {
         "date": "2026-04-21",
-        "portfolio_nav": 102.33,
+        "portfolio_nav": 100.32,
         "nifty_nav": 98.74,
-        "drawdown_pct": -3.33,
+        "drawdown_pct": -4.45,
         "nifty_drawdown_pct": -6.65
       },
       {
         "date": "2026-04-27",
-        "portfolio_nav": 99.99,
+        "portfolio_nav": 98.02,
         "nifty_nav": 96.79,
-        "drawdown_pct": -5.54,
+        "drawdown_pct": -6.64,
         "nifty_drawdown_pct": -8.49
       },
       {
         "date": "2026-05-04",
-        "portfolio_nav": 100.79,
+        "portfolio_nav": 98.83,
         "nifty_nav": 96.9,
-        "drawdown_pct": -4.78,
+        "drawdown_pct": -5.87,
         "nifty_drawdown_pct": -8.39
       },
       {
         "date": "2026-05-08",
-        "portfolio_nav": 100.92,
+        "portfolio_nav": 98.92,
         "nifty_nav": 97.13,
-        "drawdown_pct": -4.67,
+        "drawdown_pct": -5.78,
         "nifty_drawdown_pct": -8.18
       },
       {
         "date": "2026-05-14",
-        "portfolio_nav": 99.07,
+        "portfolio_nav": 97.13,
         "nifty_nav": 95.17,
-        "drawdown_pct": -6.41,
+        "drawdown_pct": -7.49,
         "nifty_drawdown_pct": -10.02
       },
       {
         "date": "2026-05-20",
-        "portfolio_nav": 100.25,
+        "portfolio_nav": 98.32,
         "nifty_nav": 95.05,
-        "drawdown_pct": -5.29,
+        "drawdown_pct": -6.35,
         "nifty_drawdown_pct": -10.14
       },
       {
         "date": "2026-05-26",
-        "portfolio_nav": 99.9,
+        "portfolio_nav": 97.9,
         "nifty_nav": 96.07,
-        "drawdown_pct": -5.63,
+        "drawdown_pct": -6.76,
         "nifty_drawdown_pct": -9.17
       },
       {
         "date": "2026-06-02",
-        "portfolio_nav": 100.89,
+        "portfolio_nav": 98.93,
         "nifty_nav": 94.35,
-        "drawdown_pct": -4.7,
+        "drawdown_pct": -5.77,
         "nifty_drawdown_pct": -10.81
       },
       {
         "date": "2026-06-08",
-        "portfolio_nav": 97.42,
+        "portfolio_nav": 95.86,
         "nifty_nav": 92.9,
-        "drawdown_pct": -7.97,
+        "drawdown_pct": -8.7,
         "nifty_drawdown_pct": -12.18
       },
       {
         "date": "2026-06-12",
-        "portfolio_nav": 98.82,
+        "portfolio_nav": 96.66,
         "nifty_nav": 94.91,
-        "drawdown_pct": -6.64,
+        "drawdown_pct": -7.94,
         "nifty_drawdown_pct": -10.28
       },
       {
         "date": "2026-06-18",
-        "portfolio_nav": 100.94,
+        "portfolio_nav": 99.2,
         "nifty_nav": 97.1,
-        "drawdown_pct": -4.64,
+        "drawdown_pct": -5.52,
         "nifty_drawdown_pct": -8.21
       },
       {
         "date": "2026-06-24",
-        "portfolio_nav": 98.39,
+        "portfolio_nav": 96.6,
         "nifty_nav": 96.51,
-        "drawdown_pct": -7.06,
+        "drawdown_pct": -7.99,
         "nifty_drawdown_pct": -8.76
       },
       {
         "date": "2026-07-01",
-        "portfolio_nav": 99.27,
+        "portfolio_nav": 97.47,
         "nifty_nav": 96.44,
-        "drawdown_pct": -6.22,
+        "drawdown_pct": -7.16,
         "nifty_drawdown_pct": -8.82
       },
       {
         "date": "2026-07-07",
-        "portfolio_nav": 100.01,
+        "portfolio_nav": 98.2,
         "nifty_nav": 98.02,
-        "drawdown_pct": -5.52,
+        "drawdown_pct": -6.47,
         "nifty_drawdown_pct": -7.33
       },
       {
         "date": "2026-07-13",
-        "portfolio_nav": 98.64,
+        "portfolio_nav": 96.85,
         "nifty_nav": 97.27,
-        "drawdown_pct": -6.81,
+        "drawdown_pct": -7.75,
         "nifty_drawdown_pct": -8.04
       },
       {
         "date": "2026-07-17",
-        "portfolio_nav": 99.39,
+        "portfolio_nav": 97.58,
         "nifty_nav": 97.76,
-        "drawdown_pct": -6.11,
+        "drawdown_pct": -7.06,
         "nifty_drawdown_pct": -7.57
       },
       {
         "date": "2026-07-23",
-        "portfolio_nav": 98.83,
+        "portfolio_nav": 97.04,
         "nifty_nav": 95.9,
-        "drawdown_pct": -6.64,
+        "drawdown_pct": -7.58,
         "nifty_drawdown_pct": -9.34
       },
       {
         "date": "2026-07-29",
-        "portfolio_nav": 99.53,
+        "portfolio_nav": 97.73,
         "nifty_nav": 97.43,
-        "drawdown_pct": -5.97,
+        "drawdown_pct": -6.92,
         "nifty_drawdown_pct": -7.89
       },
       {
         "date": "2026-08-04",
-        "portfolio_nav": 99.57,
+        "portfolio_nav": 97.76,
         "nifty_nav": 98.89,
-        "drawdown_pct": -5.94,
+        "drawdown_pct": -6.89,
         "nifty_drawdown_pct": -6.51
       },
       {
         "date": "2026-08-10",
-        "portfolio_nav": 99.85,
+        "portfolio_nav": 98.04,
         "nifty_nav": 98.77,
-        "drawdown_pct": -5.68,
+        "drawdown_pct": -6.62,
         "nifty_drawdown_pct": -6.63
       },
       {
         "date": "2026-08-14",
-        "portfolio_nav": 99.73,
+        "portfolio_nav": 97.92,
         "nifty_nav": 97.89,
-        "drawdown_pct": -5.78,
+        "drawdown_pct": -6.73,
         "nifty_drawdown_pct": -7.45
       },
       {
         "date": "2026-08-20",
-        "portfolio_nav": 99.31,
+        "portfolio_nav": 97.51,
         "nifty_nav": 97.35,
-        "drawdown_pct": -6.18,
+        "drawdown_pct": -7.13,
         "nifty_drawdown_pct": -7.96
       },
       {
         "date": "2026-08-26",
-        "portfolio_nav": 99.96,
+        "portfolio_nav": 98.14,
         "nifty_nav": 97.26,
-        "drawdown_pct": -5.57,
+        "drawdown_pct": -6.52,
         "nifty_drawdown_pct": -8.06
       },
       {
         "date": "2026-09-01",
-        "portfolio_nav": 98.99,
+        "portfolio_nav": 97.2,
         "nifty_nav": 96.65,
-        "drawdown_pct": -6.48,
+        "drawdown_pct": -7.42,
         "nifty_drawdown_pct": -8.63
       },
       {
         "date": "2026-09-07",
-        "portfolio_nav": 98.57,
+        "portfolio_nav": 96.79,
         "nifty_nav": 95.53,
-        "drawdown_pct": -6.88,
+        "drawdown_pct": -7.82,
         "nifty_drawdown_pct": -9.68
       },
       {
         "date": "2026-09-11",
-        "portfolio_nav": 97.72,
+        "portfolio_nav": 95.94,
         "nifty_nav": 94.0,
-        "drawdown_pct": -7.69,
+        "drawdown_pct": -8.62,
         "nifty_drawdown_pct": -11.13
       },
       {
         "date": "2026-09-18",
-        "portfolio_nav": 97.4,
+        "portfolio_nav": 95.63,
         "nifty_nav": 93.8,
-        "drawdown_pct": -7.99,
+        "drawdown_pct": -8.91,
         "nifty_drawdown_pct": -11.33
       },
       {
         "date": "2026-09-24",
-        "portfolio_nav": 96.94,
+        "portfolio_nav": 95.19,
         "nifty_nav": 92.66,
-        "drawdown_pct": -8.42,
+        "drawdown_pct": -9.34,
         "nifty_drawdown_pct": -12.4
       },
       {
         "date": "2026-09-30",
-        "portfolio_nav": 95.35,
+        "portfolio_nav": 93.63,
         "nifty_nav": 90.88,
-        "drawdown_pct": -9.92,
+        "drawdown_pct": -10.83,
         "nifty_drawdown_pct": -14.08
       },
       {
         "date": "2026-10-07",
-        "portfolio_nav": 94.73,
+        "portfolio_nav": 93.01,
         "nifty_nav": 90.81,
-        "drawdown_pct": -10.51,
+        "drawdown_pct": -11.41,
         "nifty_drawdown_pct": -14.15
       },
       {
         "date": "2026-10-09",
-        "portfolio_nav": 94.78,
+        "portfolio_nav": 93.06,
         "nifty_nav": 90.48,
-        "drawdown_pct": -10.47,
+        "drawdown_pct": -11.37,
         "nifty_drawdown_pct": -14.46
       }
     ],
     "note": "Risk-budget simulation only (20% cash reserve + inverse-vol caps). Because OOS Brier skill is not positive, do NOT attribute return differences to forecasting alpha; drawdown reduction primarily reflects the 20% cash buffer and volatility scaling."
   },
-  "warning": "Honest disclosure: historical OOS Brier score does not meaningfully beat the naive 0.50 coin-flip baseline on this 2-year sample. Do not claim positive forecasting alpha; treat probabilities as conservative, risk-bounded priors."
+  "warning": "Honest disclosure: historical OOS Brier score is compared with an always-50%-probability forecast baseline (Brier score 0.25), not a 0.50 Brier-score baseline. The measured result does not demonstrate positive Brier skill on this sample. Do not claim positive forecasting alpha; treat probabilities as conservative, risk-bounded priors."
 }

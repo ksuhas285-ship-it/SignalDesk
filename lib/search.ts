@@ -1,3 +1,4 @@
+import { recordPipelineStage } from './metrics';
 import fs from 'fs';
 import path from 'path';
 import MiniSearch from 'minisearch';
@@ -63,7 +64,7 @@ export function addRuntimeDoc(doc: Doc): void {
   }
 }
 
-export function searchDocs(
+function searchDocsCore(
   company: string | null,
   query: string,
   k = 8,
@@ -121,4 +122,9 @@ export function searchDocs(
   }
 
   return candidates.slice(0, k);
+}
+export function searchDocs(...args: Parameters<typeof searchDocsCore>): ReturnType<typeof searchDocsCore> {
+  const started = performance.now();
+  try { return searchDocsCore(...args); }
+  finally { recordPipelineStage('search', performance.now() - started); }
 }

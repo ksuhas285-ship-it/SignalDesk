@@ -1,23 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import {
   Activity, ArrowDownRight, ArrowUpRight, CalendarDays, Clock3, RefreshCw,
   Wifi, WifiOff,
 } from 'lucide-react';
-import {
-  Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts';
 import { getNseMarketClock } from '@/lib/market-clock';
 import type { IntradayPoint, MarketQuote, MarketSnapshot, MarketSymbol } from '@/lib/live-market';
+import type { SupportedLanguage } from '@/lib/translate';
+import { getUiText } from '@/lib/ui-copy';
 
-type Props = { selectedStock: string };
+type Props = { selectedStock: string; language?: SupportedLanguage };
 
 const SESSION_STYLE: Record<string, { dot: string; pill: string; glow: string }> = {
   'pre-open': { dot: 'bg-sky-300', pill: 'border-sky-400/30 bg-sky-400/10 text-sky-200', glow: 'shadow-[0_0_18px_rgba(56,189,248,.15)]' },
-  open: { dot: 'bg-[#B6F36B]', pill: 'border-[#B6F36B]/30 bg-[#B6F36B]/10 text-[#D8FFAD]', glow: 'shadow-[0_0_18px_rgba(182,243,107,.15)]' },
+  open: { dot: 'bg-[#10B981]', pill: 'border-[#10B981]/30 bg-[#10B981]/10 text-[#A7F3D0]', glow: 'shadow-[0_0_18px_rgba(114,214,197,.15)]' },
   'closing-soon': { dot: 'bg-amber-300', pill: 'border-amber-300/30 bg-amber-300/10 text-amber-200', glow: 'shadow-[0_0_18px_rgba(252,211,77,.12)]' },
-  'closing-auction': { dot: 'bg-violet-300', pill: 'border-violet-300/30 bg-violet-300/10 text-violet-200', glow: '' },
+  'closing-auction': { dot: 'bg-sky-300', pill: 'border-sky-300/30 bg-sky-300/10 text-sky-200', glow: '' },
   'post-close': { dot: 'bg-slate-400', pill: 'border-slate-400/30 bg-slate-400/10 text-slate-300', glow: '' },
   holiday: { dot: 'bg-rose-300', pill: 'border-rose-300/30 bg-rose-300/10 text-rose-200', glow: '' },
   weekend: { dot: 'bg-slate-500', pill: 'border-slate-500/30 bg-slate-500/10 text-slate-300', glow: '' },
@@ -50,10 +50,10 @@ function QuoteCard({ quote, active, onClick }: { quote: MarketQuote; active: boo
     <button
       type="button"
       onClick={onClick}
-      className={`group min-w-0 rounded-2xl border p-3.5 text-left transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B6F36B] ${
+      className={`group min-w-0 rounded-2xl border p-3.5 text-left transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#10B981] ${
         active
-          ? 'border-[#B6F36B]/50 bg-[#B6F36B]/[0.07] shadow-[inset_0_0_0_1px_rgba(182,243,107,.07)]'
-          : 'border-white/[0.07] bg-white/[0.025] hover:border-white/15 hover:bg-white/[0.045]'
+          ? 'border-[#10B981]/50 bg-[#10B981]/[0.07] shadow-[inset_0_0_0_1px_rgba(114,214,197,.07)]'
+          : 'border-[rgba(148,163,184,.14)] bg-white/[0.025] hover:border-white/15 hover:bg-white/[0.045]'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -76,20 +76,27 @@ function QuoteCard({ quote, active, onClick }: { quote: MarketQuote; active: boo
   );
 }
 
-export default function MarketPulse({ selectedStock }: Props) {
+export default function MarketPulse({ selectedStock, language = 'en' }: Props) {
+  const copy = (key: Parameters<typeof getUiText>[1]) => getUiText(language, key);
   const [now, setNow] = useState(() => new Date('2026-12-09T09:15:00+05:30'));
   const [chartSymbol, setChartSymbol] = useState<MarketSymbol>('NIFTY50');
+  const [marketDetailsOpen, setMarketDetailsOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<MarketSnapshot | null>(null);
   const [upstoxSamples, setUpstoxSamples] = useState<Record<string, IntradayPoint[]>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hoveredChartIndex, setHoveredChartIndex] = useState<number | null>(null);
   const busy = useRef(false);
   const hasSnapshot = useRef(false);
   const session = useMemo(() => getNseMarketClock(now), [now]);
   const marketSessionActive = ['pre-open', 'open', 'closing-soon', 'closing-auction'].includes(session.phase);
   const selectedChart = snapshot?.chart;
   const statusStyle = SESSION_STYLE[session.phase] ?? SESSION_STYLE.closed;
+  const sessionHeadlineKey = session.phase === 'pre-open' ? 'preOpen' :
+    session.phase === 'open' || session.phase === 'closing-soon' ? 'continuousTrading' :
+    session.phase === 'closing-auction' ? 'closingSession' : null;
+  const sessionHeadline = sessionHeadlineKey ? copy(sessionHeadlineKey) : session.label;
 
   useEffect(() => {
     setNow(new Date()); const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -156,7 +163,7 @@ export default function MarketPulse({ selectedStock }: Props) {
     return [...byTime.values()].sort((a, b) => a.time - b.time).slice(-5200);
   }, [selectedChart, upstoxSamples]);
   const rising = (selectedChart?.changePct ?? 0) >= 0;
-  const chartColor = rising ? '#9DEB63' : '#FF7A86';
+  const chartColor = rising ? '#10B981' : '#EF4444';
   const marketAge = selectedChart?.marketTime ? Math.max(0, Math.floor((now.getTime() - new Date(selectedChart.marketTime).getTime()) / 1000)) : null;
   const ageLabel = marketAge == null ? 'Timestamp unavailable' : marketAge < 60 ? `${marketAge}s ago` : `${Math.floor(marketAge / 60)}m ago`;
   const quotes = snapshot?.quotes ?? [];
@@ -176,22 +183,41 @@ export default function MarketPulse({ selectedStock }: Props) {
     : selectedChart?.mode === 'yahoo-intraday-delayed'
       ? 'MAY BE DELAYED'
       : 'NO LIVE QUOTE';
+  const chartMin = chartPoints.length ? Math.min(...chartPoints.map((point) => point.price)) : 0;
+  const chartMax = chartPoints.length ? Math.max(...chartPoints.map((point) => point.price)) : 1;
+  const chartPad = Math.max((chartMax - chartMin) * 0.12, Math.abs(chartMax) * 0.0005, 0.01);
+  const chartLow = chartMin - chartPad;
+  const chartHigh = chartMax + chartPad;
+  const chartX = (index: number) => 54 + (index / Math.max(1, chartPoints.length - 1)) * 700;
+  const chartY = (price: number) => 24 + ((chartHigh - price) / Math.max(0.00001, chartHigh - chartLow)) * 164;
+  const chartPolyline = chartPoints.map((point, index) => `${chartX(index).toFixed(2)},${chartY(point.price).toFixed(2)}`).join(' ');
+  const chartAreaPath = chartPoints.length > 1
+    ? `M ${chartX(0)} ${chartY(chartPoints[0].price)} L ${chartPoints.map((point, index) => `${chartX(index)} ${chartY(point.price)}`).join(' L ')} L ${chartX(chartPoints.length - 1)} 190 L ${chartX(0)} 190 Z`
+    : '';
+  const activePoint = hoveredChartIndex == null ? null : chartPoints[hoveredChartIndex] ?? null;
+  function moveChartPointer(event: ReactPointerEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || chartPoints.length < 2) return;
+    const viewX = ((event.clientX - rect.left) / rect.width) * 800;
+    const index = Math.round(((viewX - 54) / 700) * (chartPoints.length - 1));
+    setHoveredChartIndex(Math.max(0, Math.min(chartPoints.length - 1, index)));
+  }
 
   return (
     <section aria-label="Live Indian market monitor" className="sd-market-shell space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[.22em] text-[#B6F36B]/90">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#B6F36B] shadow-[0_0_9px_#B6F36B]"/>
-            MARKET INTELLIGENCE · INDIA
+          <div className="flex items-center gap-2 text-[10px] font-semibold tracking-[.22em] text-[#10B981]/90">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] shadow-[0_0_9px_#10B981]"/>
+            {copy('marketLabel')}
           </div>
-          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-white sm:text-[25px]">The market, in motion.</h2>
+          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-white sm:text-[25px]">{copy('marketTitle')}</h2>
           <p className="mt-1 text-xs text-slate-400">Live session clock · intraday price action · source-aware updates</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-semibold ${statusStyle.pill} ${statusStyle.glow}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot} ${session.isTradingSession ? 'animate-pulse' : ''}`}/>
-            {session.label}
+            {sessionHeadline}
           </div>
           <div className="rounded-full border border-white/[0.08] bg-white/[0.025] px-3 py-2 font-mono text-[11px] tabular-nums text-slate-300">
             <Clock3 className="mr-1.5 inline h-3.5 w-3.5 text-slate-500"/>{session.time} IST
@@ -216,12 +242,25 @@ export default function MarketPulse({ selectedStock }: Props) {
         {loading && !quotes.length && [0, 1, 2, 3].map((i) => <div key={i} className="h-[112px] animate-pulse rounded-2xl border border-white/[0.06] bg-white/[0.025]"/>)}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(270px,.75fr)]">
-        <div className="sd-market-panel min-w-0 overflow-hidden rounded-[22px] border border-white/[0.085] bg-[#0D141D]">
-          <div className="flex flex-col gap-3 border-b border-white/[0.07] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          aria-expanded={marketDetailsOpen}
+          aria-controls="market-details"
+          onClick={() => setMarketDetailsOpen((open) => !open)}
+          className="rounded-lg border border-white/[0.09] bg-white/[0.025] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-slate-300 transition hover:border-[#10B981]/40 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#10B981]"
+        >
+          {marketDetailsOpen ? 'Hide chart & session details −' : 'View chart & session details +'}
+        </button>
+      </div>
+
+      {marketDetailsOpen && (
+      <div id="market-details" className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(270px,.75fr)]">
+        <div className="sd-market-panel min-w-0 overflow-hidden rounded-[22px] border border-[rgba(148,163,184,.14)] bg-[#0F1623]">
+          <div className="flex flex-col gap-3 border-b border-[rgba(148,163,184,.14)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-semibold tracking-[.19em] text-slate-500">INTRADAY CHART</span>
+                <span className="text-[10px] font-semibold tracking-[.19em] text-slate-500">{copy('intradayChart')}</span>
                 <span className={`rounded-md border px-2 py-1 text-[9px] font-bold tracking-wider ${providerIsLive ? 'border-emerald-300/25 bg-emerald-300/10 text-emerald-200' : selectedChart?.mode === 'yahoo-intraday-delayed' ? 'border-amber-300/25 bg-amber-300/10 text-amber-200' : 'border-rose-300/25 bg-rose-300/10 text-rose-200'}`}>
                   {chartFeedLabel}
                 </span>
@@ -235,7 +274,7 @@ export default function MarketPulse({ selectedStock }: Props) {
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500">
                 <span>vs previous close · last market timestamp {ageLabel}</span>
-                {selectedChart?.sourceUrl && <a href={selectedChart.sourceUrl} target="_blank" rel="noreferrer" className="text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-[#C9F58E]">Source: {selectedChart.source}</a>}
+                {selectedChart?.sourceUrl && <a href={selectedChart.sourceUrl} target="_blank" rel="noreferrer" className="text-slate-400 underline decoration-slate-700 underline-offset-2 hover:text-[#6EE7B7]">Source: {selectedChart.source}</a>}
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -244,7 +283,7 @@ export default function MarketPulse({ selectedStock }: Props) {
                   type="button"
                   key={item.symbol}
                   onClick={() => setChartSymbol(item.symbol)}
-                  className={`rounded-lg px-2.5 py-1.5 text-[10px] font-semibold tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B6F36B] ${chartSymbol === item.symbol ? 'bg-[#B6F36B] text-[#10170C]' : 'border border-white/[0.07] bg-white/[0.025] text-slate-400 hover:bg-white/[0.07] hover:text-white'}`}
+                  className={`rounded-lg px-2.5 py-1.5 text-[10px] font-semibold tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#10B981] ${chartSymbol === item.symbol ? 'bg-[#10B981] text-[#0F1623]' : 'border border-[rgba(148,163,184,.14)] bg-white/[0.025] text-slate-400 hover:bg-white/[0.07] hover:text-white'}`}
                 >{item.label}</button>
               ))}
             </div>
@@ -253,25 +292,45 @@ export default function MarketPulse({ selectedStock }: Props) {
           <div className="relative px-2 pb-3 pt-4 sm:px-4">
             {chartPoints.length > 1 ? (
               <div className="h-[230px] w-full sm:h-[270px]" aria-label={`${mainLabel} one-minute intraday price chart`}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartPoints} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="marketPulseFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={chartColor} stopOpacity={0.25}/>
-                        <stop offset="95%" stopColor={chartColor} stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid stroke="rgba(148,163,184,.10)" strokeDasharray="3 5" vertical={false}/>
-                    <XAxis dataKey="time" tickFormatter={timeLabel} tick={{ fill: '#64748B', fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={38}/>
-                    <YAxis domain={['auto', 'auto']} orientation="right" tickFormatter={(value: number) => Number(value).toLocaleString('en-IN', { maximumFractionDigits: 0 })} tick={{ fill: '#64748B', fontSize: 10 }} axisLine={false} tickLine={false} width={62}/>
-                    <Tooltip
-                      contentStyle={{ background: '#101923', border: '1px solid rgba(255,255,255,.12)', borderRadius: 12, color: '#F8FAFC', fontSize: 12 }}
-                      labelFormatter={(value) => `${timeLabel(Number(value ?? 0))} IST`}
-                      formatter={(value) => [`${chartCurrency}${number(Number(value ?? 0))}`, 'Price']}
-                    />
-                    <Area type="monotone" dataKey="price" stroke={chartColor} strokeWidth={2.1} fill="url(#marketPulseFill)" dot={false} activeDot={{ r: 4, fill: chartColor, stroke: '#0D141D', strokeWidth: 2 }} isAnimationActive={false}/>
-                  </AreaChart>
-                </ResponsiveContainer>
+                <svg
+                  viewBox="0 0 800 226"
+                  preserveAspectRatio="none"
+                  role="img"
+                  tabIndex={0}
+                  aria-label={`${mainLabel} intraday price chart. Use the left and right arrow keys to inspect data points.`}
+                  aria-describedby="market-chart-help"
+                  onPointerMove={moveChartPointer}
+                  onPointerLeave={() => setHoveredChartIndex(null)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                    event.preventDefault();
+                    setHoveredChartIndex((current) => {
+                      const startIndex = current ?? chartPoints.length - 1;
+                      return Math.max(0, Math.min(chartPoints.length - 1, startIndex + (event.key === 'ArrowRight' ? 1 : -1)));
+                    });
+                  }}
+                  className="h-full w-full overflow-visible focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#10B981]"
+                >
+                  <defs>
+                    <linearGradient id="sd-market-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={chartColor} stopOpacity=".25" />
+                      <stop offset="100%" stopColor={chartColor} stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  {[0, 1, 2, 3].map((tick) => {
+                    const y = 24 + tick * (164 / 3);
+                    const value = chartHigh - tick * ((chartHigh - chartLow) / 3);
+                    return <g key={tick} aria-hidden="true"><line x1="54" x2="754" y1={y} y2={y} stroke="rgba(148,163,184,.13)" strokeDasharray="3 5"/><text x="48" y={y + 3} textAnchor="end" fill="#64748B" fontSize="10">{value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</text></g>;
+                  })}
+                  {chartAreaPath && <path d={chartAreaPath} fill="url(#sd-market-fill)" />}
+                  {chartPolyline && <polyline points={chartPolyline} fill="none" stroke={chartColor} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+                  {activePoint && hoveredChartIndex != null && <g aria-hidden="true"><line x1={chartX(hoveredChartIndex)} x2={chartX(hoveredChartIndex)} y1="15" y2="190" stroke="#CBD5E1" strokeDasharray="4 4" opacity=".75"/><line x1="54" x2="754" y1={chartY(activePoint.price)} y2={chartY(activePoint.price)} stroke="#CBD5E1" strokeDasharray="3 5" opacity=".35"/><circle cx={chartX(hoveredChartIndex)} cy={chartY(activePoint.price)} r="5" fill={chartColor} stroke="#0F1623" strokeWidth="2" /></g>}
+                  {chartPoints.length > 0 && <g aria-hidden="true"><text x="54" y="211" fill="#64748B" fontSize="10">{timeLabel(chartPoints[0].time)}</text><text x="404" y="211" textAnchor="middle" fill="#64748B" fontSize="10">{timeLabel(chartPoints[Math.floor((chartPoints.length - 1) / 2)].time)}</text><text x="754" y="211" textAnchor="end" fill="#64748B" fontSize="10">{timeLabel(chartPoints[chartPoints.length - 1].time)}</text></g>}
+                </svg>
+                <div className="mt-1 flex min-h-7 items-center justify-between gap-3 px-2 text-[10px]" aria-live="polite">
+                  <span id="market-chart-help" className="text-slate-500">Hover, tap, or focus the chart and use arrow keys to inspect a point.</span>
+                  {activePoint && <span className="shrink-0 font-mono tabular-nums text-slate-200">{timeLabel(activePoint.time)} IST · {chartCurrency}{number(activePoint.price)}</span>}
+                </div>
               </div>
             ) : (
               <div className="flex h-[230px] flex-col items-center justify-center gap-3 text-center sm:h-[270px]">
@@ -282,11 +341,11 @@ export default function MarketPulse({ selectedStock }: Props) {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-px border-t border-white/[0.07] bg-white/[0.06] sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-px border-t border-[rgba(148,163,184,.14)] bg-white/[0.06] sm:grid-cols-4">
             {[
-              ['OPEN', selectedChart?.open], ['DAY HIGH', selectedChart?.high], ['DAY LOW', selectedChart?.low], ['VOLUME', selectedChart?.volume],
+              [copy('open'), selectedChart?.open], [copy('dayHigh'), selectedChart?.high], [copy('dayLow'), selectedChart?.low], [copy('volume'), selectedChart?.volume],
             ].map(([label, value]) => (
-              <div key={String(label)} className="bg-[#0D141D] px-4 py-3">
+              <div key={String(label)} className="bg-[#0F1623] px-4 py-3">
                 <div className="text-[9px] font-semibold tracking-[.17em] text-slate-500">{label}</div>
                 <div className="mt-1 font-mono text-[13px] font-medium tabular-nums text-slate-200">{label === 'VOLUME' ? (typeof value === 'number' ? value.toLocaleString('en-IN', { notation: 'compact', maximumFractionDigits: 1 }) : '—') : `${chartCurrency}${number(typeof value === 'number' ? value : null)}`}</div>
               </div>
@@ -294,9 +353,9 @@ export default function MarketPulse({ selectedStock }: Props) {
           </div>
         </div>
 
-        <aside className="sd-market-panel flex min-w-0 flex-col rounded-[22px] border border-white/[0.085] bg-[#0D141D] p-4 sm:p-5">
+        <aside className="sd-market-panel flex min-w-0 flex-col rounded-[22px] border border-[rgba(148,163,184,.14)] bg-[#0F1623] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="text-[10px] font-semibold tracking-[.19em] text-slate-500">NSE SESSION CLOCK</div>
+            <div className="text-[10px] font-semibold tracking-[.19em] text-slate-500">{copy('sessionClock')}</div>
             <CalendarDays className="h-4 w-4 text-slate-500"/>
           </div>
           <div className="mt-5 flex items-center gap-2">
@@ -304,32 +363,33 @@ export default function MarketPulse({ selectedStock }: Props) {
             <span className="text-sm font-semibold text-slate-100">{session.label}</span>
           </div>
           <p className="mt-2 min-h-[42px] text-xs leading-5 text-slate-400">{session.detail}</p>
-          <div className="mt-5 rounded-2xl border border-white/[0.07] bg-black/20 p-4">
+          <div className="mt-5 rounded-2xl border border-[rgba(148,163,184,.14)] bg-black/20 p-4">
             <div className="text-[9px] font-semibold tracking-[.18em] text-slate-500">{session.countdownLabel.toUpperCase()}</div>
             <div className="mt-2 font-mono text-[30px] font-semibold tracking-[.06em] tabular-nums text-white">{nextTime}</div>
             <div className="mt-1 text-[10px] text-slate-500">{session.isTradingSession && session.phase !== 'closing-auction' ? 'Session countdown · India Standard Time' : `Next trading day · ${session.nextSessionLabel}`}</div>
           </div>
           <div className="mt-5 space-y-3">
-            <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-500"><span>SESSION PHASES</span><span>IST</span></div>
+            <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-slate-500"><span>{copy('sessionPhases')}</span><span>IST</span></div>
             {[
-              { label: 'Pre-open', time: '09:00–09:15', active: session.phase === 'pre-open' },
-              { label: 'Continuous trading', time: '09:15–15:30', active: session.phase === 'open' || session.phase === 'closing-soon' },
-              { label: 'Closing session', time: '15:40–16:00', active: session.phase === 'closing-auction' },
+              { label: copy('preOpen'), time: '09:00–09:15', active: session.phase === 'pre-open' },
+              { label: copy('continuousTrading'), time: '09:15–15:30', active: session.phase === 'open' || session.phase === 'closing-soon' },
+              { label: copy('closingSession'), time: '15:40–16:00', active: session.phase === 'closing-auction' },
             ].map((phase) => (
               <div key={phase.label} className={`flex items-center justify-between rounded-lg px-2.5 py-2 ${phase.active ? 'bg-white/[0.055]' : ''}`}>
-                <div className="flex items-center gap-2 text-[11px] text-slate-300"><span className={`h-1.5 w-1.5 rounded-full ${phase.active ? 'bg-[#B6F36B]' : 'bg-slate-600'}`}/>{phase.label}</div>
-                <div className={`font-mono text-[10px] tabular-nums ${phase.active ? 'text-[#C5F88B]' : 'text-slate-500'}`}>{phase.time}</div>
+                <div className="flex items-center gap-2 text-[11px] text-slate-300"><span className={`h-1.5 w-1.5 rounded-full ${phase.active ? 'bg-[#10B981]' : 'bg-slate-600'}`}/>{phase.label}</div>
+                <div className={`font-mono text-[10px] tabular-nums ${phase.active ? 'text-[#6EE7B7]' : 'text-slate-500'}`}>{phase.time}</div>
               </div>
             ))}
           </div>
           <div className="mt-auto pt-5">
             <div className="flex items-center justify-between text-[10px] text-slate-500"><span>{session.progressLabel.toUpperCase()}</span><span>{Math.round(session.progressPct)}%</span></div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#76B84A] to-[#D5FF9D] transition-all duration-500" style={{ width: `${session.progressPct}%` }}/>
+              <div className="h-full rounded-full bg-gradient-to-r from-[#3E9C91] to-[#A7F3D0] transition-all duration-500" style={{ width: `${session.progressPct}%` }}/>
             </div>
           </div>
         </aside>
       </div>
+      )}
 
       <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2">
@@ -341,7 +401,7 @@ export default function MarketPulse({ selectedStock }: Props) {
         <div className="flex shrink-0 items-center gap-3">
           <span className="text-[10px] text-slate-500">Updated {snapshot ? new Date(snapshot.retrievedAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'} IST</span>
           <button type="button" onClick={() => void refresh()} disabled={refreshing} className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] px-2.5 py-1.5 text-[10px] text-slate-300 transition hover:border-white/20 hover:bg-white/[0.05] disabled:opacity-50">
-            <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''}/> Refresh
+            <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''}/> {copy('marketRefresh')}
           </button>
         </div>
       </div>

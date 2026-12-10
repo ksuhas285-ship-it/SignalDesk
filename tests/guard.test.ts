@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evaluateFeedItem, stripInjectionPayload } from '../lib/guard';
+import { evaluateFeedItem, providerTrust, stripInjectionPayload, isRegulatoryDomainSpoof } from '../lib/guard';
 import type { Doc } from '../lib/types';
 
 const baseCorpus: Doc[] = [
@@ -35,6 +35,22 @@ const baseCorpus: Doc[] = [
 ];
 
 describe('Manipulation & Injection Guard', () => {
+
+  it('does not trust HTTP, custom-port or lookalike official URLs', () => {
+    const base = { ...baseCorpus[0], provider: 'RBI' as const, type: 'macro' as const };
+    expect(providerTrust({ ...base, source_url: 'http://rbi.org.in/policy' })).toBe(4);
+    expect(providerTrust({ ...base, source_url: 'https://rbi.org.in:8443/policy' })).toBe(4);
+    expect(providerTrust({ ...base, source_url: 'https://rbi.org.in.attacker.example/policy' })).toBe(4);
+    expect(providerTrust({ ...base, source_url: 'https://fake.rbi.org.in/policy' })).toBe(4);
+    expect(providerTrust({ ...base, source_url: 'https://rbi.org.in/policy' })).toBe(1);
+    expect(providerTrust({ ...base, source_url: 'https://evil.rbi.org.in/policy' })).toBe(4);
+  });
+
+  it('flags unregistered subdomains that merely sit beneath an official-looking domain', () => {
+    expect(isRegulatoryDomainSpoof('https://www.sebi.gov.in/circular')).toBe(false);
+    expect(isRegulatoryDomainSpoof('https://evil.sebi.gov.in/circular')).toBe(true);
+  });
+
   it('blocks hidden HTML comment prompt injections', () => {
     const poison: Doc = {
       doc_id: 'POISON-1',

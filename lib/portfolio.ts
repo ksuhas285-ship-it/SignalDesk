@@ -64,6 +64,10 @@ export interface CalibrationData {
   brier_skill_pct: number;
   oos_accuracy_pct?: number;
   log_loss?: number;
+  roc_auc?: number;
+  ece_10_bin?: number;
+  model_comparison?: Record<string, unknown>;
+  regime_metrics?: Record<string, unknown>;
   purge_gap_sessions?: number;
   calibrator_summary?: string;
   walk_forward_folds?: {
@@ -75,6 +79,11 @@ export interface CalibrationData {
     calibrator?: string;
     brier?: number;
     accuracy_pct?: number;
+    logistic?: Record<string, unknown>;
+    random_forest?: Record<string, unknown>;
+    train_last_feature_date?: string;
+    last_training_label_end_date?: string;
+    purge_invariant_pass?: boolean;
   }[];
   generated_at?: string;
   source?: string;
@@ -139,6 +148,8 @@ export interface PortfolioPlan {
   vol_method: 'empirical-covariance' | 'fallback-diagonal';
   var_95_20d_pct: number;
   cvar_95_20d_pct: number;
+  var_99_20d_pct: number;
+  cvar_99_20d_pct: number;
   binding_limit: string;
   guardrails: {
     max_single_position_pct: number;
@@ -195,14 +206,49 @@ function getDailyReturnSeries(): Record<string, Map<string, number>> {
   return out;
 }
 
+export interface HoldingRiskMetrics {
+  company: string;
+  sample_size: number;
+  sharpe_zero_rf: number | null;
+  max_drawdown_pct: number | null;
+}
+
+/** Historical holding metrics from the local daily return snapshot. Sharpe assumes a zero risk-free rate. */
+export function getHoldingRiskMetrics(company: string): HoldingRiskMetrics {
+  const returns = getDailyReturnSeries()[company.toUpperCase()];
+  if (!returns || returns.size < 20) return { company: company.toUpperCase(), sample_size: returns?.size ?? 0, sharpe_zero_rf: null, max_drawdown_pct: null };
+  const values = [...returns.values()].slice(-252).filter(Number.isFinite);
+  if (values.length < 20) return { company: company.toUpperCase(), sample_size: values.length, sharpe_zero_rf: null, max_drawdown_pct: null };
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / Math.max(1, values.length - 1);
+  const dailyStd = Math.sqrt(variance);
+  const sharpe = dailyStd > 0 ? (mean / dailyStd) * Math.sqrt(252) : null;
+  let nav = 1;
+  let peak = 1;
+  let maxDrawdown = 0;
+  for (const dailyReturn of values) {
+    nav *= 1 + dailyReturn;
+    peak = Math.max(peak, nav);
+    if (peak > 0) maxDrawdown = Math.min(maxDrawdown, (nav / peak) - 1);
+  }
+  return {
+    company: company.toUpperCase(),
+    sample_size: values.length,
+    sharpe_zero_rf: sharpe === null ? null : Number(sharpe.toFixed(2)),
+    max_drawdown_pct: Number((maxDrawdown * 100).toFixed(2)),
+  };
+}
+
 function computeEmpiricalRiskMetrics(positions: PositionAllocation[]): {
   annVolPct: number;
   var95_20dPct: number;
   cvar95_20dPct: number;
+  var99_20dPct: number;
+  cvar99_20dPct: number;
   method: 'empirical-covariance' | 'fallback-diagonal';
 } {
   if (!positions.length) {
-    return { annVolPct: 0, var95_20dPct: 0, cvar95_20dPct: 0, method: 'empirical-covariance' };
+    return { annVolPct: 0, var95_20dPct: 0, cvar95_20dPct: 0, var99_20dPct: 0, cvar99_20dPct: 0, method: 'empirical-covariance' };
   }
 
   const seriesMap = getDailyReturnSeries();
@@ -252,11 +298,16 @@ function computeEmpiricalRiskMetrics(positions: PositionAllocation[]): {
       const dailyCvar95 = Math.abs(
         Math.min(0, sorted.slice(0, tailCount).reduce((a, b) => a + b, 0) / tailCount)
       );
+      const tailCount99 = Math.max(1, Math.floor(sorted.length * 0.01));
+      const dailyVar99 = Math.abs(Math.min(0, sorted[tailCount99 - 1]));
+      const dailyCvar99 = Math.abs(Math.min(0, sorted.slice(0, tailCount99).reduce((a, b) => a + b, 0) / tailCount99));
       const horizonScale = Math.sqrt(20);
       return {
         annVolPct,
         var95_20dPct: Number((dailyVar95 * horizonScale * 100).toFixed(2)),
         cvar95_20dPct: Number((dailyCvar95 * horizonScale * 100).toFixed(2)),
+        var99_20dPct: Number((dailyVar99 * horizonScale * 100).toFixed(2)),
+        cvar99_20dPct: Number((dailyCvar99 * horizonScale * 100).toFixed(2)),
         method: 'empirical-covariance',
       };
     }
@@ -269,10 +320,14 @@ function computeEmpiricalRiskMetrics(positions: PositionAllocation[]): {
   const annVolPct = Number((diagVol * 100).toFixed(2));
   const var20d = diagVol * Math.sqrt(20 / 252) * 1.645 * 100;
   const cvar20d = diagVol * Math.sqrt(20 / 252) * 2.063 * 100;
+  const var99_20d = diagVol * Math.sqrt(20 / 252) * 2.326 * 100;
+  const cvar99_20d = diagVol * Math.sqrt(20 / 252) * 2.665 * 100;
   return {
     annVolPct,
     var95_20dPct: Number(var20d.toFixed(2)),
     cvar95_20dPct: Number(cvar20d.toFixed(2)),
+    var99_20dPct: Number(var99_20d.toFixed(2)),
+    cvar99_20dPct: Number(cvar99_20d.toFixed(2)),
     method: 'fallback-diagonal',
   };
 }
@@ -605,6 +660,8 @@ export function buildRiskManagedPortfolio(
     vol_method: empiricalRisk.method,
     var_95_20d_pct: empiricalRisk.var95_20dPct,
     cvar_95_20d_pct: empiricalRisk.cvar95_20dPct,
+    var_99_20d_pct: empiricalRisk.var99_20dPct,
+    cvar_99_20d_pct: empiricalRisk.cvar99_20dPct,
     binding_limit: bindingLimit,
     guardrails: {
       max_single_position_pct: MAX_POS_PCT,

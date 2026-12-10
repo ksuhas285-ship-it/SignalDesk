@@ -1,5 +1,3 @@
-import fs from 'fs';
-import path from 'path';
 import { connection, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { addRuntimeDoc, getAllDocs } from '@/lib/search';
@@ -16,15 +14,37 @@ const FeedPostSchema = z.object({
   text: z.string().trim().min(8).max(3000),
 });
 
-function persistRuntimeDocIfWritable(doc: Doc): boolean {
-  if (process.env.NODE_ENV === 'test') return false;
+class FeedPayloadTooLargeError extends Error {}
+
+async function readFeedPayload(req: Request): Promise<unknown> {
+  const declaredLength = Number(req.headers.get('content-length') ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > 12_000) {
+    throw new FeedPayloadTooLargeError('Feed payload exceeds 12 KB limit');
+  }
+  if (!req.body) return {};
+  const reader = req.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let body = '';
   try {
-    const p = path.join(process.cwd(), 'data', 'runtime_feed.jsonl');
-    fs.appendFileSync(p, JSON.stringify(doc) + '\n', 'utf-8');
-    return true;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > 12_000) {
+        await reader.cancel();
+        throw new FeedPayloadTooLargeError('Feed payload exceeds 12 KB limit');
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    body += decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+  try {
+    return body ? JSON.parse(body) : {};
   } catch {
-    // Serverless environments (e.g. Vercel) mount repo files read-only; fall back cleanly to in-memory store.
-    return false;
+    throw new Error('Request body must contain valid JSON');
   }
 }
 
@@ -48,9 +68,9 @@ export async function GET() {
     {
       items: feedItems.map((doc) => ({ doc, verdict: evaluateFeedItem(doc, docs) })),
       trust_policy:
-        'Dual-track Verify-First policy: committed probability moves only on Tier-1 primary verification or multi-publisher corroboration (non-fraud); unverified events stay conditional what-if only; prompt injections are blocked with zero impact.',
+        'Dual-track Verify-First policy: committed probability moves only after official primary-source verification; secondary news headlines remain context-only; unverified events stay conditional what-if only; prompt injections are blocked with zero impact.',
       persistence_note:
-        'Runtime items are stored in process memory and best-effort appended to data/runtime_feed.jsonl on writable hosts (in-memory only on read-only serverless deploys).',
+        'Runtime feed items are process-instance-local and are lost on instance restart; this deployment has no durable shared store.',
     },
     { headers: { 'Cache-Control': 'no-store' } }
   );
@@ -58,7 +78,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const parsed = FeedPostSchema.safeParse(await req.json());
+    const parsed = FeedPostSchema.safeParse(await readFeedPayload(req));
     if (!parsed.success) {
       return NextResponse.json(
         { error: 'Invalid feed item payload', details: parsed.error.flatten() },
@@ -69,32 +89,35 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unsupported NSE ticker' }, { status: 400 });
     }
 
-    const beforeAnalysis = await runCompanyAnalysis(parsed.data.company);
     const shockResult = await evaluateMarketShock({
       company: parsed.data.company,
       sourceLabel: parsed.data.source_label,
       sourceUrl: parsed.data.source_url,
       text: parsed.data.text,
       corpus: getAllDocs(),
-      probBeforeByCompany: { [parsed.data.company]: beforeAnalysis.p_final },
+      probBeforeByCompany: {},
     });
 
     addRuntimeDoc(shockResult.doc);
-    const persistedToDisk = persistRuntimeDocIfWritable(shockResult.doc);
-    const afterAnalysis = await runCompanyAnalysis(parsed.data.company);
+    const updatedAnalysis = shockResult.verified
+      ? await runCompanyAnalysis(parsed.data.company)
+      : null;
 
     return NextResponse.json(
       {
         ...shockResult,
-        persisted_to_disk: persistedToDisk,
-        updated_analysis: afterAnalysis,
+        persisted_to_disk: false,
+        persistence_note: 'This instance keeps feed items in memory only. A shared durable store is required for restart/multi-instance persistence.',
+        updated_analysis: updatedAnalysis,
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch (error) {
+    const tooLarge = error instanceof FeedPayloadTooLargeError;
+    const invalidJson = error instanceof Error && error.message === 'Request body must contain valid JSON';
     return NextResponse.json(
-      { error: 'Feed evaluation failed', message: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
+      { error: tooLarge ? 'Feed payload exceeds 12 KB limit' : invalidJson ? error.message : 'Feed evaluation failed', message: error instanceof Error ? error.message : 'Unknown error' },
+      { status: tooLarge ? 413 : invalidJson ? 400 : 500 }
     );
   }
 }

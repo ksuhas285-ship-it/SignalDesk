@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { buildRiskManagedPortfolio, type CompanyRiskMeta } from '@/lib/portfolio';
-import { runCompanyAnalysis } from '@/lib/agents';
+import { buildRiskManagedPortfolio, getCalibrationData } from '@/lib/portfolio';
 
 const PortfolioReqSchema = z.object({
   capital_inr: z.number().min(50000).max(100000000).default(1000000),
@@ -34,33 +33,28 @@ export async function POST(req: Request) {
       );
     }
 
-    const analyses = await Promise.all(parsed.data.tickers.map((ticker) => runCompanyAnalysis(ticker)));
-    const candidates = analyses.map((analysis) => ({
-      company: analysis.company,
-      p_final: analysis.p_final,
-      confidence: analysis.confidence,
-      direction: analysis.direction,
-    }));
-    const liveMeta: Record<string, CompanyRiskMeta> = {};
-    analyses.forEach((analysis) => {
-      if (analysis.market_status.mode !== 'live' || analysis.last_close <= 0) return;
-      liveMeta[analysis.company] = {
-        company: analysis.company,
-        sector: analysis.sector,
-        last_close: analysis.last_close,
-        last_date: analysis.last_market_date,
-        beta: analysis.beta,
-        annual_vol: analysis.annual_vol_pct / 100,
-        mom_20d_pct: 0,
-        rel_mom_20d_pct: 0,
-        p_prior: analysis.p_prior,
+    const calibration = getCalibrationData();
+    const candidates = parsed.data.tickers.map((ticker) => {
+      const pFinal = Math.max(0.3, Math.min(0.7, calibration.priors[ticker] ?? 0.5));
+      const distanceFromNeutral = Math.abs(pFinal - 0.5);
+      const confidence = distanceFromNeutral >= 0.08 ? 'high' : distanceFromNeutral >= 0.035 ? 'medium' : 'low';
+      const direction = pFinal >= 0.53 ? 'outperform' : pFinal <= 0.47 ? 'underperform' : 'neutral';
+      return {
+        company: ticker,
+        p_final: pFinal,
+        confidence: confidence as 'low' | 'medium' | 'high',
+        direction: direction as 'outperform' | 'underperform' | 'neutral',
       };
     });
-    const plan = buildRiskManagedPortfolio(candidates, parsed.data.capital_inr, liveMeta);
+    // Use packaged calibration/risk metadata; do not launch a five-agent workflow
+    // for every portfolio constituent merely to render the portfolio screen.
+    const plan = buildRiskManagedPortfolio(candidates, parsed.data.capital_inr);
     return NextResponse.json(
       {
         ...plan,
-        data_mode: Object.keys(liveMeta).length ? 'live-market-snapshot' : 'cached-calibration-fallback',
+        data_mode: 'cached-calibration-snapshot',
+        calibration_generated_at: calibration.generated_at ?? null,
+        data_note: 'Portfolio candidates use packaged calibration priors and historical price/risk metadata; this endpoint does not call the LLM or imply live quotes.',
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );

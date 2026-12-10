@@ -1,0 +1,59 @@
+{
+  "assessment_type": "Conservative internal source-and-evidence readiness estimate; not an organiser score or a prediction of competition placement.",
+  "weights_pct": {
+    "forecast_and_reasoning_quality": 20,
+    "citation_accuracy": 20,
+    "manipulation_resistance": 20,
+    "risk_management": 15,
+    "explainability_and_ux": 15,
+    "engineering_design_and_cost": 10
+  },
+  "scores_out_of_10": {
+    "forecast_and_reasoning_quality": {
+      "score": 4.5,
+      "confidence": "medium",
+      "basis": "13-fold purged and calibration-mature walk-forward, model comparison and transparent probability prior are present; however selected all-OOS Brier skill remains -0.447%, AUC is 0.51086 and no positive predictive skill is demonstrated."
+    },
+    "citation_accuracy": {
+      "score": 6.5,
+      "confidence": "medium-low",
+      "basis": "Exact contiguous quote, issuer mismatch, number/unit/scale, source date, freshness, provider provenance and conservative topical/polarity checks are implemented; general semantic entailment and all free-form explanatory prose are not exhaustively verified."
+    },
+    "manipulation_resistance": {
+      "score": 7.0,
+      "confidence": "medium-low",
+      "basis": "100/100 deterministic fixtures and layered injection/provenance/shock gates are measured in a local project-function harness; no full npm suite, adversarial fuzz campaign, external penetration test or live multi-provider security test was available."
+    },
+    "risk_management": {
+      "score": 6.0,
+      "confidence": "low",
+      "basis": "Position/sector/cash constraints, empirical covariance, VaR/CVaR and stress logic exist; package-backed portfolio tests and production/provider integration were not executable here."
+    },
+    "explainability_and_ux": {
+      "score": 6.0,
+      "confidence": "low",
+      "basis": "Institutional summary, evidence inspector, shock trace, multilingual presentation and native SVG analytics are implemented in source; no browser viewport matrix, WCAG audit or screen-reader test was run."
+    },
+    "engineering_design_and_cost": {
+      "score": 4.5,
+      "confidence": "low",
+      "basis": "Next.js 16 route-config cleanup, bounded calls, docs, CI and container configuration are in source; npm install failed, so lint/Vitest/Next build/Docker startup and Cloud Run remain unverified; runtime state remains process-local."
+    }
+  },
+  "weighted_score_out_of_10": 5.85,
+  "confidence_in_weighted_score": "low-medium",
+  "notable_positive_evidence": [
+    "100/100 deterministic red-team project-function harness",
+    "15/15 verifier tests through a local assertion adapter",
+    "4,845 OOS observations across 13 folds with calibration maturity assertions",
+    "49 TypeScript/TSX source files parsed with zero syntax errors",
+    "Python quant report validation passes"
+  ],
+  "major_score_limiters": [
+    "No positive forecast skill on the selected all-OOS metric",
+    "Full npm test/lint/redteam/build commands blocked by npm registry DNS failure",
+    "No browser WCAG validation",
+    "No production container or Cloud Run verification",
+    "Process-local runtime feed/shock state is not durable across instances"
+  ]
+}

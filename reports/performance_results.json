@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-10",
+  "quant_recalculation": {
+    "execution_seconds_approx": 6.84,
+    "python": "Python 3.13 environment",
+    "oos_observations": 4845,
+    "folds": 13,
+    "note": "Measured wall-clock time for scripts/quant.py on the packaged historical snapshot in this container; not production API latency."
+  },
+  "runtime_api_p50_ms": null,
+  "runtime_api_p95_ms": null,
+  "llm_cost_usd": null,
+  "cache_hit_rate": null,
+  "note": "HTTP latency, production cache hit rate, memory usage and live LLM cost require a running Next.js server and provider credentials. They were not inferred from source code. The local deterministic safe-mode model cost is zero when no LLM provider is configured."
+}

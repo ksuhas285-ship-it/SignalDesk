@@ -5,6 +5,7 @@ import { verifyAllClaims } from './verify';
 import { getCalibrationData, type DriverContribution } from './portfolio';
 import { getActiveCommittedShockDeltaForCompany } from './shock';
 import { callStructuredLLM } from './llm';
+import { recordPipelineStage } from './metrics';
 import { fetchLiveResearchBundle, TICKER_CATALOG, type MarketSourceStatus } from './market';
 import type { Claim, Doc, FeedVerdict, Forecast, Verified } from './types';
 
@@ -26,6 +27,7 @@ export interface RequestTelemetry {
   tokens_out: number;
   total_tokens: number;
   latency_ms: number;
+  provider_latency_ms: number;
   estimated_cost_inr: number;
   llm_calls: number;
 }
@@ -372,7 +374,8 @@ function buildMultilingualSummaries(input: {
   };
 }
 
-export async function runCompanyAnalysis(rawCompany: string, extraDocs: Doc[] = []): Promise<FullAnalysisResult> {
+async function runCompanyAnalysisCore(rawCompany: string, extraDocs: Doc[] = []): Promise<FullAnalysisResult> {
+  const analysisStartedAt = performance.now();
   const company = rawCompany.trim().toUpperCase();
   const catalog = TICKER_CATALOG[company];
   if (!catalog) throw new Error(`Unsupported NSE symbol: ${company}`);
@@ -625,10 +628,12 @@ export async function runCompanyAnalysis(rawCompany: string, extraDocs: Doc[] = 
     bullCall.mode === 'live' &&
     bearCall.mode === 'live' &&
     skepticCall.mode === 'live' &&
+    rebuttalCall.mode === 'live' &&
     judgeCall.mode === 'live' &&
     bullParsed.success &&
     bearParsed.success &&
     skepticParsed.success &&
+    rebuttalParsed.success &&
     judgeParsed.success;
 
   const debate: AgentTurn[] = [
@@ -692,9 +697,16 @@ export async function runCompanyAnalysis(rawCompany: string, extraDocs: Doc[] = 
       tokens_in: reqTokensIn,
       tokens_out: reqTokensOut,
       total_tokens: reqTokensIn + reqTokensOut,
-      latency_ms: reqLatencyMs,
+      latency_ms: Math.round(performance.now() - analysisStartedAt),
+      provider_latency_ms: reqLatencyMs,
       estimated_cost_inr: liveCallCount > 0 ? estCostInr : 0,
       llm_calls: liveCallCount,
     },
   };
+}
+
+export async function runCompanyAnalysis(rawCompany: string, extraDocs: Doc[] = []): Promise<FullAnalysisResult> {
+  const started = performance.now();
+  try { return await runCompanyAnalysisCore(rawCompany, extraDocs); }
+  finally { recordPipelineStage('synthesis', performance.now() - started); }
 }
