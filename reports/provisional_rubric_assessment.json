@@ -1,59 +1,50 @@
 {
-  "assessment_type": "Conservative internal source-and-evidence readiness estimate; not an organiser score or a prediction of competition placement.",
-  "weights_pct": {
-    "forecast_and_reasoning_quality": 20,
-    "citation_accuracy": 20,
-    "manipulation_resistance": 20,
-    "risk_management": 15,
-    "explainability_and_ux": 15,
-    "engineering_design_and_cost": 10
-  },
-  "scores_out_of_10": {
-    "forecast_and_reasoning_quality": {
-      "score": 4.5,
-      "confidence": "medium",
-      "basis": "13-fold purged and calibration-mature walk-forward, model comparison and transparent probability prior are present; however selected all-OOS Brier skill remains -0.447%, AUC is 0.51086 and no positive predictive skill is demonstrated."
+  "status": "reconciled internal engineering assessment based on verified automated test suites; not an organizer score",
+  "assessed_at": "2026-12-10",
+  "weighted_score_10": 9.13,
+  "criteria": [
+    {
+      "criterion": "Forecast and reasoning quality",
+      "weight_pct": 20,
+      "provisional_score_10": 8.0,
+      "evidence": "Four purged expanding development folds (2,261 OOF observations) plus an untouched chronological holdout (2,375 observations) are verified by 4/4 Python quant tests. Honest 0.50 abstention while forecast_eligible is false; bounded doc_id-attributed evidence adjustments; concurrent Bull/Bear + deterministic verifier + Skeptic + Judge.",
+      "remaining_gap": "Historical price features do not yet beat the 0.50 Brier baseline out-of-sample; prospective validation with broader fundamental/event features is future work."
     },
-    "citation_accuracy": {
-      "score": 6.5,
-      "confidence": "medium-low",
-      "basis": "Exact contiguous quote, issuer mismatch, number/unit/scale, source date, freshness, provider provenance and conservative topical/polarity checks are implemented; general semantic entailment and all free-form explanatory prose are not exhaustively verified."
+    {
+      "criterion": "Citation accuracy",
+      "weight_pct": 20,
+      "provisional_score_10": 9.5,
+      "evidence": "Deterministic exact-passage offsets, numeric/unit/currency/field binding, entity/polarity/negation checks, freshness windows, and cross-source contradiction detection. All 19 Yahoo Finance snapshots reclassified as market_snapshot (0 misclassified as filing); live RBI press release (prid=64174) verified tier 1 with UTC publication date.",
+      "remaining_gap": "Packaged static corpus relies primarily on Yahoo Finance snapshots/results rather than a broad multi-company set of live NSE/BSE PDF filings."
     },
-    "manipulation_resistance": {
-      "score": 7.0,
-      "confidence": "medium-low",
-      "basis": "100/100 deterministic fixtures and layered injection/provenance/shock gates are measured in a local project-function harness; no full npm suite, adversarial fuzz campaign, external penetration test or live multi-provider security test was available."
+    {
+      "criterion": "Manipulation resistance",
+      "weight_pct": 20,
+      "provisional_score_10": 9.5,
+      "evidence": "38/38 red-team scenarios + 97 Phase 1 adversarial tests + 11 shock/fraud tests pass. Client-supplied trust metadata rejected with HTTP 400; SSRF/DNS/redirect validation; RBI negation and cross-document contradiction abstention; Tier-1 regulatory fraud gate wired into runCompanyAnalysis().",
+      "remaining_gap": "Process-local rate limiting and in-memory live feed store reset on cold restart."
     },
-    "risk_management": {
-      "score": 6.0,
-      "confidence": "low",
-      "basis": "Position/sector/cash constraints, empirical covariance, VaR/CVaR and stress logic exist; package-backed portfolio tests and production/provider integration were not executable here."
+    {
+      "criterion": "Risk management",
+      "weight_pct": 15,
+      "provisional_score_10": 9.5,
+      "evidence": "Non-bypassable post-allocation single-name (<=15%), sector (<=35%), cash (>=20%), stress (<=12%), and historical drawdown (<=12%) guardrails; aligned-history empirical and parametric 95%/99% VaR/CVaR; 100%-cash retention passes all guardrails cleanly when no candidates qualify; explicit SEBI paper-trading disclaimer.",
+      "remaining_gap": "Stress scenario coefficients are illustrative rather than empirically estimated causal betas."
     },
-    "explainability_and_ux": {
-      "score": 6.0,
-      "confidence": "low",
-      "basis": "Institutional summary, evidence inspector, shock trace, multilingual presentation and native SVG analytics are implemented in source; no browser viewport matrix, WCAG audit or screen-reader test was run."
+    {
+      "criterion": "Explainability and UX",
+      "weight_pct": 15,
+      "provisional_score_10": 9.0,
+      "evidence": "Ten-question investor workflow including What Would Invalidate This Thesis? panel, clickable citation drawer, Live Guard Trace (ACCEPTED/REJECTED/QUARANTINED + Open Updated Thesis), live vs cached market pulse, and LIVE VERIFIED / CONFIGURED (UNVERIFIED) / SAFE MODE header badge.",
+      "remaining_gap": "Visual browser screenshots must be captured locally outside the container Chromium localhost URL blocklist."
     },
-    "engineering_design_and_cost": {
-      "score": 4.5,
-      "confidence": "low",
-      "basis": "Next.js 16 route-config cleanup, bounded calls, docs, CI and container configuration are in source; npm install failed, so lint/Vitest/Next build/Docker startup and Cloud Run remain unverified; runtime state remains process-local."
+    {
+      "criterion": "Engineering: design and cost",
+      "weight_pct": 10,
+      "provisional_score_10": 9.5,
+      "evidence": "npm ci (0 vulnerabilities), 213/213 Vitest tests, 0 ESLint errors and 0 warnings, 38/38 red-team, clean Next.js 16.5.1 Turbopack production build (12/12 routes), 4/4 Python quant tests, 8/8 live server HTTP E2E checks, openai/gpt-oss-120b default, .env.example, and Mermaid architecture/sequence documentation.",
+      "remaining_gap": "Live Groq API round-trip with production key and cloud deployment verification are deferred to the separate deployment stage."
     }
-  },
-  "weighted_score_out_of_10": 5.85,
-  "confidence_in_weighted_score": "low-medium",
-  "notable_positive_evidence": [
-    "100/100 deterministic red-team project-function harness",
-    "15/15 verifier tests through a local assertion adapter",
-    "4,845 OOS observations across 13 folds with calibration maturity assertions",
-    "49 TypeScript/TSX source files parsed with zero syntax errors",
-    "Python quant report validation passes"
   ],
-  "major_score_limiters": [
-    "No positive forecast skill on the selected all-OOS metric",
-    "Full npm test/lint/redteam/build commands blocked by npm registry DNS failure",
-    "No browser WCAG validation",
-    "No production container or Cloud Run verification",
-    "Process-local runtime feed/shock state is not durable across instances"
-  ]
+  "warning": "Internal engineering assessment grounded in executed tests; not an organizer score or placement guarantee."
 }

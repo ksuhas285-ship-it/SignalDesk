@@ -1,95 +1,73 @@
-﻿import { NextResponse } from 'next/server';
+import { createRequire } from 'node:module';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { sanitizeSpeechText, splitSpeechChunks, VOICE_MAP, type SpeechSpeed, type VoiceGender } from '@/lib/speech';
-import type { SupportedLanguage } from '@/lib/translate';
-import { pruneRateLimitMap, readRequestTextLimited, RequestBodyTooLargeError } from '@/lib/read-body';
+import { consumeRateLimit, readLimitedBody, requestClientKey, RequestBodyTooLargeError } from '@/lib/rate-limit';
+import { chunkSpeechText, VOICE_MAP } from '@/lib/speech';
 
-
-const schema = z.object({
-  text: z.string().trim().min(1).max(12_000),
-  language: z.enum(['en', 'hi', 'kn', 'mr']).default('en'),
+const RequestSchema = z.object({
+  language: z.enum(['en', 'hi', 'kn', 'mr']),
   gender: z.enum(['female', 'male']).default('female'),
-  speed: z.enum(['0.9', '1.0', '1.15']).default('1.0'),
-});
+  speed: z.number().min(0.9).max(1.15).default(1),
+  text: z.string().trim().min(1).max(2_400),
+}).strict();
 
-const requestWindow = new Map<string, { count: number; resetAt: number }>();
+type EdgeTtsModule = {
+  MsEdgeTTS: new (options?: { connectionTimeoutMs?: number; synthesisTimeoutMs?: number }) => {
+    setMetadata(voice: string, format: string): Promise<void>;
+    toStream(text: string, prosody?: { rate?: string }): Promise<{ audioStream: AsyncIterable<Uint8Array> }>;
+  };
+  OUTPUT_FORMAT: { AUDIO_24KHZ_48KBITRATE_MONO_MP3: string };
+};
+
+const require = createRequire(`${process.cwd()}/package.json`);
+const packageName = ['msedge', 'tts'].join('-');
 
 export async function POST(request: Request) {
-  const ip = (request.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim().slice(0, 64) || 'unknown';
-  const now = Date.now();
-  const bucket = requestWindow.get(ip);
-  if (!bucket || bucket.resetAt <= now) { pruneRateLimitMap(requestWindow); requestWindow.set(ip, { count: 1, resetAt: now + 60_000 }); }
-  else if (bucket.count >= 10) return NextResponse.json({ error: 'Voice synthesis rate limit reached. Retry shortly.' }, { status: 429 });
-  else bucket.count += 1;
+  const rate = consumeRateLimit(`tts:${requestClientKey(request)}`, 8, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: 'Speech synthesis rate limit exceeded' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } });
   try {
-    const rawBody = await readRequestTextLimited(request, 64_000);
-    let raw: unknown;
-    try { raw = JSON.parse(rawBody); }
-    catch { return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 }); }
-    const parsed = schema.safeParse(raw);
+    const raw = await readLimitedBody(request, 12_000);
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 }); }
+    const parsed = RequestSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: 'Invalid speech request', details: parsed.error.flatten() }, { status: 400 });
-    const { text, language, gender, speed } = parsed.data;
-    const chunks = splitSpeechChunks(text);
-    if (!chunks.length) return NextResponse.json({ error: 'No speakable text remains after sanitization' }, { status: 400 });
 
-    // Loaded only on the server. The client never receives the package or its WebSocket credentials.
-    const module = await import('msedge-tts') as unknown as {
-      MsEdgeTTS: new (options?: { connectionTimeoutMs?: number; synthesisTimeoutMs?: number }) => {
-        setMetadata: (voice: string, format: string) => Promise<void>;
-        toStream: (text: string, options?: { rate?: string }) => Promise<{ audioStream: AsyncIterable<Uint8Array> }> | { audioStream: AsyncIterable<Uint8Array> };
-        close?: () => void;
-      };
-      OUTPUT_FORMAT: { AUDIO_24KHZ_48KBITRATE_MONO_MP3: string };
-    };
-
-    const voice = VOICE_MAP[language as SupportedLanguage][gender as VoiceGender];
-    const tts = new module.MsEdgeTTS({ connectionTimeoutMs: 10_000, synthesisTimeoutMs: 45_000 });
-    const audioParts: Buffer[] = [];
-    let totalBytes = 0;
-    const synthesis = (async () => {
-      await tts.setMetadata(voice, module.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      for (const chunk of chunks) {
-        const rate = speed === '0.9' ? '-10%' : speed === '1.15' ? '+15%' : '0%';
-        const result = await tts.toStream(chunk, { rate });
-        for await (const data of result.audioStream) {
-          const part = Buffer.from(data);
-          totalBytes += part.length;
-          if (totalBytes > 12 * 1024 * 1024) throw new Error('Generated audio exceeds the 12 MB response limit');
-          audioParts.push(part);
-        }
-      }
-    })();
-    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let edge: EdgeTtsModule;
     try {
-      await Promise.race([
-        synthesis,
-        new Promise<never>((_, reject) => {
-          deadline = setTimeout(() => {
-            tts.close?.();
-            reject(new Error('Neural voice synthesis exceeded the 70 second request deadline'));
-          }, 70_000);
-        }),
-      ]);
-    } finally {
-      if (deadline) clearTimeout(deadline);
-      tts.close?.();
+      edge = require(packageName) as EdgeTtsModule;
+    } catch {
+      return NextResponse.json({ error: 'Neural voice package is not installed. Run npm run install:voice; browser speech synthesis remains available.' }, { status: 503 });
     }
 
-    if (!audioParts.length) throw new Error('Speech provider returned no audio');
-    return new Response(Buffer.concat(audioParts), {
+    const voice = VOICE_MAP[parsed.data.language][parsed.data.gender];
+    const chunks = chunkSpeechText(parsed.data.text, 450);
+    if (chunks.length === 0 || chunks.length > 8) return NextResponse.json({ error: 'Speech text must fit within eight synthesis chunks' }, { status: 413 });
+    const audioParts: Uint8Array[] = [];
+    const format = edge.OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3;
+    for (const chunk of chunks) {
+      const client = new edge.MsEdgeTTS({ connectionTimeoutMs: 10_000, synthesisTimeoutMs: 20_000 });
+      await client.setMetadata(voice, format);
+      const rateDelta = Math.round((parsed.data.speed - 1) * 100);
+      const rate = rateDelta > 0 ? `+${rateDelta}%` : `${rateDelta}%`;
+      const response = await client.toStream(chunk, { rate });
+      for await (const part of response.audioStream) audioParts.push(new Uint8Array(part));
+    }
+    const totalBytes = audioParts.reduce((sum, part) => sum + part.byteLength, 0);
+    if (!totalBytes || totalBytes > 8_000_000) return NextResponse.json({ error: 'Speech provider returned empty or oversized audio' }, { status: 502 });
+    const audio = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const part of audioParts) { audio.set(part, offset); offset += part.byteLength; }
+    return new Response(audio, {
       headers: {
         'Content-Type': 'audio/mpeg',
-        'Content-Length': String(totalBytes),
+        'Content-Length': String(audio.byteLength),
         'Cache-Control': 'private, max-age=3600',
-        'X-SignalDesk-Voice': voice,
-        'X-SignalDesk-Segments': String(chunks.length),
+        'X-Voice-Name': voice,
+        'X-RateLimit-Remaining': String(rate.remaining),
       },
     });
   } catch (error) {
-    if (error instanceof RequestBodyTooLargeError) return NextResponse.json({ error: error.message }, { status: 413 });
-    return NextResponse.json(
-      { error: 'Neural voice synthesis unavailable', message: error instanceof Error ? error.message : 'Unknown synthesis error' },
-      { status: 502 }
-    );
+    if (error instanceof RequestBodyTooLargeError) return NextResponse.json({ error: 'Speech payload too large' }, { status: 413 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Speech synthesis failed' }, { status: 502 });
   }
 }

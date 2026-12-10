@@ -1,35 +1,29 @@
-# SignalDesk — Baseline Audit Before This Upgrade
+# SignalDesk v2 — Before-upgrade audit
 
-**Audit basis:** uploaded `SignalDesk-Institutional-Round2-Upgrade.zip`, inspected source and packaged data. This is a source inspection, not a claim that the application was deployed or browser-tested.
+**Scope:** `SignalDesk_v2.zip` as uploaded on 10 December 2026. This is a source-level audit of the submitted archive, not a claim that every runtime path was executed.
 
-## Official scoring alignment
+## Highest-severity findings reproduced
 
-| Criterion | Weight | Baseline observation | Severity | Required correction / proof |
-|---|---:|---|---|---|
-| Forecast & reasoning | 20% | Only regularized logistic was compared. The walk-forward training folds were purged, but the next fold's OOS calibrator could consume labels from the immediately preceding test fold before their full 20-session outcome horizon had matured. The OOS Brier was 0.25214 vs 0.25 (skill -0.86%); no AUC/ECE/regime metrics. | Critical | Gate calibration history by full label maturity; split model selection on distinct dates with an evaluation-only final 30%; compare a challenger and report fold/regime metrics. |
-| Citation accuracy | 20% | The verifier enforced contiguous quotes, number presence and heuristic polarity/topic checks, but did not validate issuer identity, explicit unit/scale equivalence, invalid/future dates, or stale evidence across a wider set of current-state assertions. | Critical | Add deterministic entity, quantity-unit, date and topic gates; include positive and negative tests. |
-| Manipulation resistance | 20% | 54 deterministic fixtures. The firewall already had injection, encoded text, mixed-script, source spoof, hype and rumour rules, but coverage was limited and official-looking unregistered subdomains were not distinguished as clearly as exact official hosts. | High | Expand to 100 deterministic regression probes and test domain boundaries; label the fixture pass rate as limited evidence, not complete security. |
-| Risk management | 15% | Existing paper portfolio used empirical covariance and explicit position/sector/cash/drawdown constraints. Historical assumptions and sample limitations needed more explicit documentation. | Medium | Preserve limits; keep VaR/CVaR and stress assumptions explicit; no brokerage execution. |
-| Explainability & UX | 15% | Institutional analytics showed Brier, ECE derived from available reliability bins and log loss, but did not expose OOS AUC. Fold chart expected top-level fold accuracy fields. | Medium | Add real OOS AUC, preserve fold data compatibility, and disclose measurement definitions. |
-| Engineering / cost | 10% | Next.js 16 `cacheComponents: true` coexisted with legacy `dynamic = 'force-dynamic'` in analytics, translate and TTS routes. The optional `msedge-tts` dynamic import had no ambient TS declaration. | High | Remove unsupported route-segment exports and type the optional server package without requiring it at compile time. |
+| Area | File | Observed weakness | Judging impact | Correction in this upgrade |
+|---|---|---|---|---|
+| Forecast integrity | `lib/agents.ts` | An LLM-provided `delta_adjustment` could directly move the final probability, with a permitted range of ±0.18 before evidence scaling. | Forecast/reasoning (20%) | Removed model control over probabilities; use deterministic, deduplicated, direction-checked evidence adjustments. |
+| Citation numeric integrity | `lib/verify.ts` | The verifier searched numbers across the full document rather than requiring the claim's value in its exact cited passage. A number from an unrelated field could pass. | Citation accuracy (20%) | Numeric, unit, currency and field checks operate on the cited quote; polarity consistency added. |
+| Feed provenance | `app/api/feed/route.ts`, `lib/guard.ts` | User-supplied tier/source/type could influence trust decisions; Tier-3 content could be accepted with weak lexical corroboration. | Manipulation resistance (20%) | Strict request schema, server-created Tier-4 default, allowlisted URL fetch, date + exact passage checks, severe-claim gate. |
+| Prompt injection | `lib/guard.ts` | Unicode, encoded and multilingual instruction variants were not comprehensively normalized or detected. | Manipulation resistance (20%) | NFKC/zero-width/bidi/homoglyph normalization and expanded deterministic patterns. |
+| Historical shock semantics | `lib/shock.ts`, README | A genuine 2023 RBI fixture could be demonstrated as though it were a current shock. | Forecasting and manipulation resistance | Historical RBI fixture explicitly cannot trigger current macro overlay; scenario UI is labelled hypothetical unless a recent source is verified. |
+| Agent architecture | `lib/agents.ts` | Bull, Bear, Skeptic and Judge could be emitted from a single combined LLM response, with LLM-controlled delta. | Forecast/reasoning (20%) | Separate Bull/Bear calls; deterministic Skeptic/Judge; only verified claims reach the probability/scoring stage. |
+| Rate/cost controls | API routes | Analyze/feed APIs lacked adequate body/rate controls. | Engineering/cost (10%) | Added request body limits and best-effort per-process rate limits. |
+| Quant validation | `scripts/quant.py` | Chronological train/test split did not remove the full forward-label horizon from training near the test boundary. | Forecast/reasoning (20%) | Purged chronological holdout with label maturity check and deterministic tests. |
+| Source descriptions | `lib/agents.ts`, README | Some fallback text described provider snapshots as exchange filings/audited disclosures. | Citation and UX | Fallback wording now identifies provider snapshots and abstains rather than inventing a side when evidence is absent. |
 
-## Source and data observations
+## Reproduced examples
 
-- `data/docs.jsonl` contains 140 records: 80 cached news headlines, 39 Yahoo Finance fundamental summaries, 19 price summaries and 2 macro records.
-- All 80 cached news records in this upload lack original article URLs. They cannot independently prove the underlying article and should remain context-only.
-- Yahoo Finance fundamental summaries are secondary-provider data, not official exchange filings.
-- The price snapshot contains 19 equity series plus NIFTY 50, with dates from 2024-12-09 through 2026-12-09.
-- The RBI event is a dated official archive fixture from 2023-02-08, not a current live rate-hike announcement.
-- Feed and verified-shock state remains process-instance-local. The application does not claim distributed durable persistence.
+1. A TCS source passage containing `revenue Rs 100 crore` and `employee count 5000` could be used to support a fabricated claim that revenue was `Rs 5000 crore` because the old verifier searched the entire document.
+2. A user-submitted headline could self-assert a high trust label or gain acceptance through weak similarity/corroboration rules.
+3. A fabricated `delta_adjustment` could change the forecast without a calibrated, deterministic evidence mapping.
+4. Historical February 2023 RBI data was not distinguished sufficiently from a current event in the demonstration instructions.
+5. The original one-cut quant validation did not purge observations whose 20-session labels overlapped the holdout start.
 
-## Existing strengths retained
+## Baseline validation limits
 
-- Five-stage Bull / Bear / Skeptic / Rebuttal / Judge workflow.
-- Deterministic probability prior; LLM output does not directly assign the final number.
-- Paper portfolio with empirical covariance, 20% minimum cash, 15% single-name, 35% sector and 12% stress/drawdown guardrails.
-- Verify-first dual-track Market Shock workflow; secondary headlines are context, not primary proof.
-- EN / HI / KN / MR translation and optional server-side neural voice with browser fallback.
-
-## Baseline validation environment
-
-The uploaded archive did not include `node_modules` or Git metadata. `npm ci` could not complete in this execution environment because registry access timed out. Therefore the baseline Vitest, ESLint and Next.js production build commands could not be executed here. Python syntax validation and the quant script were executable.
+The baseline archive did not include a reproducible production build result. Full dependency-backed checks were not assumed to have passed. No source-level audit can prove deployed multi-instance persistence, live external-provider availability or WCAG conformance without deployment/browser testing.

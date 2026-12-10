@@ -1,6 +1,8 @@
-node_modules
-.next
 .git
+.next
+node_modules
+.vercel
 .env*
-*.zip
-npm-debug.log
+*.log
+coverage
+reports/*.tmp

@@ -1,752 +1,1034 @@
 {
-  "generated_at": "2026-12-09T20:59:44.643222+00:00",
-  "source": "Yahoo Finance historical OHLCV via yfinance; refreshed by scripts/preprocess.py",
   "horizon_weeks": 4,
-  "horizon_sessions": 20,
-  "target": "company 20-session return beats NIFTY 50",
-  "method": "expanding-window walk-forward with 20-session train purge and matured-OOS-label calibration gate (cross-sectional rank L2 logistic vs Random Forest challenger)",
-  "calibrator_summary": "shrink_0.5",
-  "train_samples": 7505,
-  "test_samples": 4845,
-  "split_date": "2025-09-26",
-  "last_test_date": "2026-10-09",
-  "base_rate": 0.5005,
-  "brier_score": 0.25112,
+  "target": "beat_index",
+  "validation_method": "purged_expanding_walk_forward_development_plus_untouched_final_holdout",
+  "walk_forward_folds": 4,
+  "prospective_test": false,
+  "forecast_eligible": false,
+  "forecast_eligibility_rule": "Development OOF and untouched final holdout must both beat 0.5 Brier baseline, with at least 75% of development folds positive.",
+  "selected_model": "logistic_regression",
+  "selected_shrinkage_alpha": 0.0,
+  "development_metrics": {
+    "observations": 2261,
+    "brier_score": 0.25,
+    "neutral_brier_0_5": 0.25,
+    "brier_skill_vs_neutral_pct": 0.0,
+    "log_loss": 0.6931471805599453,
+    "accuracy_pct": 49.44714727996462,
+    "roc_auc": 0.5,
+    "ece": 0.00552852720035385,
+    "reliability_bins": [
+      {
+        "bin": "50-60%",
+        "predicted": 0.5,
+        "observed": 0.4945,
+        "count": 2261
+      }
+    ]
+  },
+  "development_positive_folds": 0,
+  "development_fold_consistency": 0.0,
+  "candidate_development_results": {
+    "logistic_regression": {
+      "development_metrics": {
+        "observations": 2261,
+        "brier_score": 0.25,
+        "neutral_brier_0_5": 0.25,
+        "brier_skill_vs_neutral_pct": 0.0,
+        "log_loss": 0.6931471805599453,
+        "accuracy_pct": 49.44714727996462,
+        "roc_auc": 0.5,
+        "ece": 0.00552852720035385,
+        "reliability_bins": [
+          {
+            "bin": "50-60%",
+            "predicted": 0.5,
+            "observed": 0.4945,
+            "count": 2261
+          }
+        ]
+      },
+      "selected_shrinkage_alpha": 0.0,
+      "shrinkage_grid": [
+        {
+          "alpha": 0.0,
+          "observations": 2261,
+          "brier_score": 0.25,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": 0.0,
+          "log_loss": 0.6931471805599453,
+          "accuracy_pct": 49.44714727996462,
+          "roc_auc": 0.5,
+          "ece": 0.00552852720035385,
+          "reliability_bins": [
+            {
+              "bin": "50-60%",
+              "predicted": 0.5,
+              "observed": 0.4945,
+              "count": 2261
+            }
+          ]
+        },
+        {
+          "alpha": 0.25,
+          "observations": 2261,
+          "brier_score": 0.2512468819651178,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -0.4987527860471186,
+          "log_loss": 0.6956436931745114,
+          "accuracy_pct": 49.09332153914197,
+          "roc_auc": 0.47208566728801116,
+          "ece": 0.02636902735751564,
+          "reliability_bins": [
+            {
+              "bin": "40-50%",
+              "predicted": 0.482,
+              "observed": 0.503,
+              "count": 1326
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5163,
+              "observed": 0.4824,
+              "count": 935
+            }
+          ]
+        },
+        {
+          "alpha": 0.5,
+          "observations": 2261,
+          "brier_score": 0.25338232173239156,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -1.352928692956623,
+          "log_loss": 0.6999506151859648,
+          "accuracy_pct": 49.09332153914197,
+          "roc_auc": 0.47208566728801116,
+          "ece": 0.04946626390014708,
+          "reliability_bins": [
+            {
+              "bin": "30-40%",
+              "predicted": 0.382,
+              "observed": 0.12,
+              "count": 25
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4656,
+              "observed": 0.5104,
+              "count": 1301
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5325,
+              "observed": 0.4823,
+              "count": 933
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.603,
+              "observed": 0.5,
+              "count": 2
+            }
+          ]
+        },
+        {
+          "alpha": 0.75,
+          "observations": 2261,
+          "brier_score": 0.2564063193018211,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -2.562527720728447,
+          "log_loss": 0.7061496445553006,
+          "accuracy_pct": 49.09332153914197,
+          "roc_auc": 0.47208566728801116,
+          "ece": 0.061487938705912064,
+          "reliability_bins": [
+            {
+              "bin": "20-30%",
+              "predicted": 0.2908,
+              "observed": 0.0,
+              "count": 2
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3722,
+              "observed": 0.5476,
+              "count": 126
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.454,
+              "observed": 0.4992,
+              "count": 1198
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5418,
+              "observed": 0.4888,
+              "count": 847
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6176,
+              "observed": 0.4205,
+              "count": 88
+            }
+          ]
+        },
+        {
+          "alpha": 1.0,
+          "observations": 2261,
+          "brier_score": 0.2603188746734067,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -4.127549869362679,
+          "log_loss": 0.7143845564716301,
+          "accuracy_pct": 49.09332153914197,
+          "roc_auc": 0.47208566728801116,
+          "ece": 0.08146238184717615,
+          "reliability_bins": [
+            {
+              "bin": "20-30%",
+              "predicted": 0.2641,
+              "observed": 0.12,
+              "count": 25
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3725,
+              "observed": 0.628,
+              "count": 336
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4516,
+              "observed": 0.4694,
+              "count": 965
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5441,
+              "observed": 0.4839,
+              "count": 713
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6326,
+              "observed": 0.4773,
+              "count": 220
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7059,
+              "observed": 0.5,
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "positive_folds": 0,
+      "fold_count": 4,
+      "folds": [
+        {
+          "fold": 1,
+          "train_end_date": "2025-09-12",
+          "max_train_label_end_date": "2025-10-13",
+          "test_start_date": "2025-10-14",
+          "test_end_date": "2025-11-26",
+          "train_observations": 2489,
+          "test_observations": 570,
+          "observations": 570,
+          "brier_score": 0.2735385604887266,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -9.41542419549064,
+          "log_loss": 0.7409593736481654,
+          "accuracy_pct": 44.21052631578947,
+          "roc_auc": 0.39721013058963206,
+          "ece": 0.15629501590735914,
+          "reliability_bins": [
+            {
+              "bin": "20-30%",
+              "predicted": 0.2633,
+              "observed": 0.125,
+              "count": 24
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3715,
+              "observed": 0.6738,
+              "count": 187
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4416,
+              "observed": 0.508,
+              "count": 313
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5307,
+              "observed": 0.3556,
+              "count": 45
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6014,
+              "observed": 0.0,
+              "count": 1
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train_end_date": "2025-10-28",
+          "max_train_label_end_date": "2025-11-26",
+          "test_start_date": "2025-11-27",
+          "test_end_date": "2026-01-08",
+          "train_observations": 3059,
+          "test_observations": 570,
+          "observations": 570,
+          "brier_score": 0.25980979557706363,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -3.9239182308254517,
+          "log_loss": 0.7135329344076293,
+          "accuracy_pct": 49.29824561403508,
+          "roc_auc": 0.4470154880656605,
+          "ece": 0.08266496923717967,
+          "reliability_bins": [
+            {
+              "bin": "20-30%",
+              "predicted": 0.2824,
+              "observed": 0.0,
+              "count": 1
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3736,
+              "observed": 0.5705,
+              "count": 149
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4398,
+              "observed": 0.4488,
+              "count": 332
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5313,
+              "observed": 0.4074,
+              "count": 81
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6391,
+              "observed": 0.0,
+              "count": 7
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train_end_date": "2025-12-10",
+          "max_train_label_end_date": "2026-01-08",
+          "test_start_date": "2026-01-09",
+          "test_end_date": "2026-02-23",
+          "train_observations": 3629,
+          "test_observations": 570,
+          "observations": 570,
+          "brier_score": 0.2503153782555323,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -0.12615130221291793,
+          "log_loss": 0.6940770151405298,
+          "accuracy_pct": 51.2280701754386,
+          "roc_auc": 0.5517530864197531,
+          "ece": 0.045335906668859345,
+          "reliability_bins": [
+            {
+              "bin": "40-50%",
+              "predicted": 0.4741,
+              "observed": 0.4574,
+              "count": 258
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5361,
+              "observed": 0.4766,
+              "count": 256
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6459,
+              "observed": 0.537,
+              "count": 54
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7059,
+              "observed": 0.5,
+              "count": 2
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train_end_date": "2026-01-23",
+          "max_train_label_end_date": "2026-02-23",
+          "test_start_date": "2026-02-24",
+          "test_end_date": "2026-04-09",
+          "train_observations": 4199,
+          "test_observations": 551,
+          "observations": 551,
+          "brier_score": 0.25751841574123185,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -3.0073662964927417,
+          "log_loss": 0.7087821560080777,
+          "accuracy_pct": 51.724137931034484,
+          "roc_auc": 0.4844659938338296,
+          "ece": 0.06392787068375658,
+          "reliability_bins": [
+            {
+              "bin": "40-50%",
+              "predicted": 0.4716,
+              "observed": 0.4355,
+              "count": 62
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5552,
+              "observed": 0.5257,
+              "count": 331
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.628,
+              "observed": 0.481,
+              "count": 158
+            }
+          ]
+        }
+      ]
+    },
+    "random_forest": {
+      "development_metrics": {
+        "observations": 2261,
+        "brier_score": 0.25,
+        "neutral_brier_0_5": 0.25,
+        "brier_skill_vs_neutral_pct": 0.0,
+        "log_loss": 0.6931471805599453,
+        "accuracy_pct": 49.44714727996462,
+        "roc_auc": 0.5,
+        "ece": 0.00552852720035385,
+        "reliability_bins": [
+          {
+            "bin": "50-60%",
+            "predicted": 0.5,
+            "observed": 0.4945,
+            "count": 2261
+          }
+        ]
+      },
+      "selected_shrinkage_alpha": 0.0,
+      "shrinkage_grid": [
+        {
+          "alpha": 0.0,
+          "observations": 2261,
+          "brier_score": 0.25,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": 0.0,
+          "log_loss": 0.6931471805599453,
+          "accuracy_pct": 49.44714727996462,
+          "roc_auc": 0.5,
+          "ece": 0.00552852720035385,
+          "reliability_bins": [
+            {
+              "bin": "50-60%",
+              "predicted": 0.5,
+              "observed": 0.4945,
+              "count": 2261
+            }
+          ]
+        },
+        {
+          "alpha": 0.25,
+          "observations": 2261,
+          "brier_score": 0.25444935738702174,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -1.779742954808694,
+          "log_loss": 0.7021088787174623,
+          "accuracy_pct": 44.9358690844759,
+          "roc_auc": 0.44508926545183636,
+          "ece": 0.0760178497098225,
+          "reliability_bins": [
+            {
+              "bin": "30-40%",
+              "predicted": 0.3983,
+              "observed": 0.3333,
+              "count": 6
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.477,
+              "observed": 0.5544,
+              "count": 956
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5232,
+              "observed": 0.4529,
+              "count": 1252
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6056,
+              "observed": 0.4043,
+              "count": 47
+            }
+          ]
+        },
+        {
+          "alpha": 0.5,
+          "observations": 2261,
+          "brier_score": 0.2613606612563054,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -4.544264502522166,
+          "log_loss": 0.7166569212818376,
+          "accuracy_pct": 44.9358690844759,
+          "roc_auc": 0.44508926545183636,
+          "ece": 0.1007052133028895,
+          "reliability_bins": [
+            {
+              "bin": "20-30%",
+              "predicted": 0.2965,
+              "observed": 0.3333,
+              "count": 6
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3469,
+              "observed": 0.4752,
+              "count": 101
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4666,
+              "observed": 0.5637,
+              "count": 855
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5359,
+              "observed": 0.4692,
+              "count": 1138
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6503,
+              "observed": 0.2895,
+              "count": 114
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7112,
+              "observed": 0.4043,
+              "count": 47
+            }
+          ]
+        },
+        {
+          "alpha": 0.75,
+          "observations": 2261,
+          "brier_score": 0.27073391160785126,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -8.293564643140506,
+          "log_loss": 0.7386410876940277,
+          "accuracy_pct": 44.9358690844759,
+          "roc_auc": 0.44508926545183636,
+          "ece": 0.1257371653767136,
+          "reliability_bins": [
+            {
+              "bin": "10-20%",
+              "predicted": 0.1948,
+              "observed": 0.3333,
+              "count": 6
+            },
+            {
+              "bin": "20-30%",
+              "predicted": 0.2512,
+              "observed": 0.4583,
+              "count": 72
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3633,
+              "observed": 0.7101,
+              "count": 138
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4608,
+              "observed": 0.5349,
+              "count": 746
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5445,
+              "observed": 0.4579,
+              "count": 998
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6324,
+              "observed": 0.5,
+              "count": 180
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7535,
+              "observed": 0.2703,
+              "count": 74
+            },
+            {
+              "bin": "80-90%",
+              "predicted": 0.8167,
+              "observed": 0.4043,
+              "count": 47
+            }
+          ]
+        },
+        {
+          "alpha": 1.0,
+          "observations": 2261,
+          "brier_score": 0.28256910844165906,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -13.027643376663622,
+          "log_loss": 0.7742027077190622,
+          "accuracy_pct": 44.9358690844759,
+          "roc_auc": 0.44508926545183636,
+          "ece": 0.1507691174505378,
+          "reliability_bins": [
+            {
+              "bin": "0-10%",
+              "predicted": 0.093,
+              "observed": 0.3333,
+              "count": 6
+            },
+            {
+              "bin": "10-20%",
+              "predicted": 0.1512,
+              "observed": 0.434,
+              "count": 53
+            },
+            {
+              "bin": "20-30%",
+              "predicted": 0.241,
+              "observed": 0.5208,
+              "count": 48
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.358,
+              "observed": 0.6635,
+              "count": 211
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4578,
+              "observed": 0.5311,
+              "count": 644
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.547,
+              "observed": 0.4522,
+              "count": 816
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6349,
+              "observed": 0.5124,
+              "count": 322
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7461,
+              "observed": 0.2727,
+              "count": 55
+            },
+            {
+              "bin": "80-90%",
+              "predicted": 0.8515,
+              "observed": 0.3051,
+              "count": 59
+            },
+            {
+              "bin": "90-100%",
+              "predicted": 0.9223,
+              "observed": 0.4043,
+              "count": 47
+            }
+          ]
+        }
+      ],
+      "positive_folds": 0,
+      "fold_count": 4,
+      "folds": [
+        {
+          "fold": 1,
+          "train_end_date": "2025-09-12",
+          "max_train_label_end_date": "2025-10-13",
+          "test_start_date": "2025-10-14",
+          "test_end_date": "2025-11-26",
+          "train_observations": 2489,
+          "test_observations": 570,
+          "observations": 570,
+          "brier_score": 0.28908936692052845,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -15.635746768211378,
+          "log_loss": 0.7815791662277558,
+          "accuracy_pct": 39.64912280701755,
+          "roc_auc": 0.39272729521171346,
+          "ece": 0.2053293343854481,
+          "reliability_bins": [
+            {
+              "bin": "0-10%",
+              "predicted": 0.093,
+              "observed": 0.3333,
+              "count": 6
+            },
+            {
+              "bin": "10-20%",
+              "predicted": 0.1411,
+              "observed": 0.3793,
+              "count": 29
+            },
+            {
+              "bin": "20-30%",
+              "predicted": 0.2528,
+              "observed": 0.2308,
+              "count": 13
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3498,
+              "observed": 0.7778,
+              "count": 99
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4548,
+              "observed": 0.599,
+              "count": 197
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5426,
+              "observed": 0.4161,
+              "count": 161
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6293,
+              "observed": 0.4808,
+              "count": 52
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7576,
+              "observed": 0.1667,
+              "count": 6
+            },
+            {
+              "bin": "80-90%",
+              "predicted": 0.8554,
+              "observed": 0.0,
+              "count": 7
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train_end_date": "2025-10-28",
+          "max_train_label_end_date": "2025-11-26",
+          "test_start_date": "2025-11-27",
+          "test_end_date": "2026-01-08",
+          "train_observations": 3059,
+          "test_observations": 570,
+          "observations": 570,
+          "brier_score": 0.28760912192313565,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -15.043648769254258,
+          "log_loss": 0.7878237416475864,
+          "accuracy_pct": 42.98245614035088,
+          "roc_auc": 0.43476594850496286,
+          "ece": 0.16339073661622874,
+          "reliability_bins": [
+            {
+              "bin": "10-20%",
+              "predicted": 0.1619,
+              "observed": 0.6,
+              "count": 20
+            },
+            {
+              "bin": "20-30%",
+              "predicted": 0.2333,
+              "observed": 0.6333,
+              "count": 30
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3466,
+              "observed": 0.5789,
+              "count": 19
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4625,
+              "observed": 0.5412,
+              "count": 85
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5469,
+              "observed": 0.4412,
+              "count": 306
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6258,
+              "observed": 0.4624,
+              "count": 93
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7659,
+              "observed": 0.0,
+              "count": 4
+            },
+            {
+              "bin": "80-90%",
+              "predicted": 0.8547,
+              "observed": 0.1429,
+              "count": 7
+            },
+            {
+              "bin": "90-100%",
+              "predicted": 0.9456,
+              "observed": 0.0,
+              "count": 6
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train_end_date": "2025-12-10",
+          "max_train_label_end_date": "2026-01-08",
+          "test_start_date": "2026-01-09",
+          "test_end_date": "2026-02-23",
+          "train_observations": 3629,
+          "test_observations": 570,
+          "observations": 570,
+          "brier_score": 0.2935685288694766,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -17.42741154779064,
+          "log_loss": 0.8095871843525878,
+          "accuracy_pct": 47.192982456140356,
+          "roc_auc": 0.45677160493827157,
+          "ece": 0.1422233067520972,
+          "reliability_bins": [
+            {
+              "bin": "10-20%",
+              "predicted": 0.1711,
+              "observed": 0.0,
+              "count": 4
+            },
+            {
+              "bin": "20-30%",
+              "predicted": 0.2559,
+              "observed": 0.6,
+              "count": 5
+            },
+            {
+              "bin": "30-40%",
+              "predicted": 0.3647,
+              "observed": 0.5352,
+              "count": 71
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.4607,
+              "observed": 0.4973,
+              "count": 183
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5408,
+              "observed": 0.5115,
+              "count": 174
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6423,
+              "observed": 0.4419,
+              "count": 43
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7434,
+              "observed": 0.2069,
+              "count": 29
+            },
+            {
+              "bin": "80-90%",
+              "predicted": 0.8509,
+              "observed": 0.3182,
+              "count": 22
+            },
+            {
+              "bin": "90-100%",
+              "predicted": 0.9196,
+              "observed": 0.4359,
+              "count": 39
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train_end_date": "2026-01-23",
+          "max_train_label_end_date": "2026-02-23",
+          "test_start_date": "2026-02-24",
+          "test_end_date": "2026-04-09",
+          "train_observations": 4199,
+          "test_observations": 551,
+          "observations": 551,
+          "brier_score": 0.25923149562631737,
+          "neutral_brier_0_5": 0.25,
+          "brier_skill_vs_neutral_pct": -3.692598250526946,
+          "log_loss": 0.7158765328182939,
+          "accuracy_pct": 50.09074410163339,
+          "roc_auc": 0.5349679833460698,
+          "ece": 0.09431638774611054,
+          "reliability_bins": [
+            {
+              "bin": "30-40%",
+              "predicted": 0.3832,
+              "observed": 0.6364,
+              "count": 22
+            },
+            {
+              "bin": "40-50%",
+              "predicted": 0.456,
+              "observed": 0.486,
+              "count": 179
+            },
+            {
+              "bin": "50-60%",
+              "predicted": 0.5572,
+              "observed": 0.4457,
+              "count": 175
+            },
+            {
+              "bin": "60-70%",
+              "predicted": 0.6411,
+              "observed": 0.5821,
+              "count": 134
+            },
+            {
+              "bin": "70-80%",
+              "predicted": 0.7419,
+              "observed": 0.5,
+              "count": 16
+            },
+            {
+              "bin": "80-90%",
+              "predicted": 0.8498,
+              "observed": 0.4348,
+              "count": 23
+            },
+            {
+              "bin": "90-100%",
+              "predicted": 0.9061,
+              "observed": 1.0,
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "train_samples": 5130,
+  "test_samples": 2375,
+  "split_date": "2026-04-09",
+  "test_start_date": "2026-05-12",
+  "purge_sessions": 20,
+  "train_max_label_end_date": "2026-05-11",
+  "base_rate": 0.48596,
+  "brier_score": 0.25,
   "brier_naive": 0.25,
-  "brier_skill_pct": -0.45,
-  "oos_accuracy_pct": 50.3,
-  "log_loss": 0.69552,
-  "roc_auc": 0.51086,
-  "ece_10_bin": 0.018827,
-  "selected_model_metrics": {
-    "sample_count": 4845,
-    "positive_rate": 0.50052,
-    "brier": 0.251117,
-    "brier_skill_vs_0_25_pct": -0.447,
-    "log_loss": 0.695516,
-    "roc_auc": 0.51086,
-    "accuracy_pct": 50.26,
-    "ece_10_bin": 0.018827
-  },
-  "model_comparison": {
-    "selection_rule": "Select Random Forest only if it improves Brier by at least 0.001 on the first 70% of distinct OOS dates, does not worsen development log loss by more than 0.002, and development Brier is below the 0.25 always-0.5 reference. The final 30% of dates is evaluation-only and does not influence model selection.",
-    "selection_boundary_date": "2026-06-19",
-    "selected_model": "regularized_logistic_regression",
-    "all_oos": {
-      "logistic": {
-        "sample_count": 4845,
-        "positive_rate": 0.50052,
-        "brier": 0.251117,
-        "brier_skill_vs_0_25_pct": -0.447,
-        "log_loss": 0.695516,
-        "roc_auc": 0.51086,
-        "accuracy_pct": 50.26,
-        "ece_10_bin": 0.018827
-      },
-      "random_forest": {
-        "sample_count": 4845,
-        "positive_rate": 0.50052,
-        "brier": 0.255474,
-        "brier_skill_vs_0_25_pct": -2.19,
-        "log_loss": 0.705072,
-        "roc_auc": 0.52219,
-        "accuracy_pct": 52.84,
-        "ece_10_bin": 0.045307
-      }
-    },
-    "first_70_percent_selection_window": {
-      "logistic": {
-        "sample_count": 3382,
-        "positive_rate": 0.51153,
-        "brier": 0.251991,
-        "brier_skill_vs_0_25_pct": -0.796,
-        "log_loss": 0.6973,
-        "roc_auc": 0.49792,
-        "accuracy_pct": 48.29,
-        "ece_10_bin": 0.04329
-      },
-      "random_forest": {
-        "sample_count": 3382,
-        "positive_rate": 0.51153,
-        "brier": 0.25831,
-        "brier_skill_vs_0_25_pct": -3.324,
-        "log_loss": 0.71117,
-        "roc_auc": 0.51867,
-        "accuracy_pct": 53.16,
-        "ece_10_bin": 0.065513
-      }
-    },
-    "last_30_percent_time_holdout_evaluation_only": {
-      "logistic": {
-        "sample_count": 1463,
-        "positive_rate": 0.47505,
-        "brier": 0.249098,
-        "brier_skill_vs_0_25_pct": 0.361,
-        "log_loss": 0.69139,
-        "roc_auc": 0.56424,
-        "accuracy_pct": 54.82,
-        "ece_10_bin": 0.039666
-      },
-      "random_forest": {
-        "sample_count": 1463,
-        "positive_rate": 0.47505,
-        "brier": 0.248919,
-        "brier_skill_vs_0_25_pct": 0.433,
-        "log_loss": 0.690974,
-        "roc_auc": 0.52344,
-        "accuracy_pct": 52.08,
-        "ece_10_bin": 0.017998
-      }
-    },
-    "caution": "The model is selected only on the development window. Holdout results are reported once as a temporal evaluation, not used to tune thresholds or choose the model. Finite-sample uncertainty remains."
-  },
-  "regime_metrics": {
-    "by_market_regime": {
-      "negative_or_flat_60d_nifty": {
-        "sample_count": 2565,
-        "positive_rate": 0.51657,
-        "brier": 0.250589,
-        "brier_skill_vs_0_25_pct": -0.236,
-        "log_loss": 0.694397,
-        "roc_auc": 0.51807,
-        "accuracy_pct": 51.23,
-        "ece_10_bin": 0.00813
-      },
-      "positive_60d_nifty": {
-        "sample_count": 2280,
-        "positive_rate": 0.48246,
-        "brier": 0.251711,
-        "brier_skill_vs_0_25_pct": -0.684,
-        "log_loss": 0.696775,
-        "roc_auc": 0.48698,
-        "accuracy_pct": 49.17,
-        "ece_10_bin": 0.03086
-      }
-    },
-    "by_volatility_regime": {
-      "high": {
-        "sample_count": 1615,
-        "positive_rate": 0.51146,
-        "brier": 0.254189,
-        "brier_skill_vs_0_25_pct": -1.676,
-        "log_loss": 0.701974,
-        "roc_auc": 0.50384,
-        "accuracy_pct": 52.26,
-        "ece_10_bin": 0.018522
-      },
-      "low": {
-        "sample_count": 1615,
-        "positive_rate": 0.47554,
-        "brier": 0.250632,
-        "brier_skill_vs_0_25_pct": -0.253,
-        "log_loss": 0.694443,
-        "roc_auc": 0.46646,
-        "accuracy_pct": 46.87,
-        "ece_10_bin": 0.051475
-      },
-      "medium": {
-        "sample_count": 1615,
-        "positive_rate": 0.51455,
-        "brier": 0.24853,
-        "brier_skill_vs_0_25_pct": 0.588,
-        "log_loss": 0.69013,
-        "roc_auc": 0.53947,
-        "accuracy_pct": 51.64,
-        "ece_10_bin": 0.013146
-      }
-    },
-    "by_year": {
-      "2025": {
-        "sample_count": 1235,
-        "positive_rate": 0.50607,
-        "brier": 0.253056,
-        "brier_skill_vs_0_25_pct": -1.222,
-        "log_loss": 0.699438,
-        "roc_auc": 0.47278,
-        "accuracy_pct": 46.4,
-        "ece_10_bin": 0.067432
-      },
-      "2026": {
-        "sample_count": 3610,
-        "positive_rate": 0.49861,
-        "brier": 0.250454,
-        "brier_skill_vs_0_25_pct": -0.182,
-        "log_loss": 0.694174,
-        "roc_auc": 0.5331,
-        "accuracy_pct": 51.58,
-        "ece_10_bin": 0.016063
-      }
-    }
-  },
-  "purge_gap_sessions": 20,
-  "feature_weights": {
-    "mom_60d": -0.2147,
-    "cs_rank_mom_60d": 0.044,
-    "cs_rank_rel_60d": 0.044,
-    "down_vol_20d": 0.0672
-  },
-  "feature_weight_type": "standardized_logistic_coefficients_not_causal_effects",
-  "walk_forward_folds": [
-    {
-      "test_start": "2025-09-26",
-      "test_end": "2025-10-27",
-      "train_rows": 2280,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "initial_shrinkage",
-      "brier": 0.248256,
-      "accuracy_pct": 58.68,
-      "logistic_calibrator": "initial_shrinkage",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.51053,
-        "brier": 0.248256,
-        "brier_skill_vs_0_25_pct": 0.698,
-        "log_loss": 0.689652,
-        "roc_auc": 0.55277,
-        "accuracy_pct": 58.68,
-        "ece_10_bin": 0.075331
-      },
-      "random_forest_calibrator": "initial_shrinkage",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.51053,
-        "brier": 0.244068,
-        "brier_skill_vs_0_25_pct": 2.373,
-        "log_loss": 0.681196,
-        "roc_auc": 0.63061,
-        "accuracy_pct": 55.79,
-        "ece_10_bin": 0.042589
-      },
-      "calibration_history_rows": 0,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": null,
-      "train_last_feature_date": "2025-08-28",
-      "last_training_label_end_date": "2025-09-25",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2025-10-28",
-      "test_end": "2025-11-25",
-      "train_rows": 2660,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "initial_shrinkage",
-      "brier": 0.254259,
-      "accuracy_pct": 30.26,
-      "logistic_calibrator": "initial_shrinkage",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.54474,
-        "brier": 0.254259,
-        "brier_skill_vs_0_25_pct": -1.704,
-        "log_loss": 0.701666,
-        "roc_auc": 0.30225,
-        "accuracy_pct": 30.26,
-        "ece_10_bin": 0.208931
-      },
-      "random_forest_calibrator": "initial_shrinkage",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.54474,
-        "brier": 0.247488,
-        "brier_skill_vs_0_25_pct": 1.005,
-        "log_loss": 0.688132,
-        "roc_auc": 0.62605,
-        "accuracy_pct": 58.68,
-        "ece_10_bin": 0.067992
-      },
-      "calibration_history_rows": 0,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": null,
-      "train_last_feature_date": "2025-09-25",
-      "last_training_label_end_date": "2025-10-27",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2025-11-26",
-      "test_end": "2025-12-23",
-      "train_rows": 3040,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "isotonic_shrunk",
-      "brier": 0.25646,
-      "accuracy_pct": 51.05,
-      "logistic_calibrator": "isotonic_shrunk",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.48158,
-        "brier": 0.25646,
-        "brier_skill_vs_0_25_pct": -2.584,
-        "log_loss": 0.706656,
-        "roc_auc": 0.50153,
-        "accuracy_pct": 51.05,
-        "ece_10_bin": 0.064799
-      },
-      "random_forest_calibrator": "isotonic_shrunk",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.48158,
-        "brier": 0.29325,
-        "brier_skill_vs_0_25_pct": -17.3,
-        "log_loss": 0.786998,
-        "roc_auc": 0.4418,
-        "accuracy_pct": 46.84,
-        "ece_10_bin": 0.169289
-      },
-      "calibration_history_rows": 380,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2025-11-25",
-      "train_last_feature_date": "2025-10-27",
-      "last_training_label_end_date": "2025-11-25",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2025-12-24",
-      "test_end": "2026-01-22",
-      "train_rows": 3420,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "platt",
-      "brier": 0.251791,
-      "accuracy_pct": 46.84,
-      "logistic_calibrator": "platt",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.46842,
-        "brier": 0.251791,
-        "brier_skill_vs_0_25_pct": -0.716,
-        "log_loss": 0.696734,
-        "roc_auc": 0.51613,
-        "accuracy_pct": 46.84,
-        "ece_10_bin": 0.052267
-      },
-      "random_forest_calibrator": "isotonic_shrunk",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.46842,
-        "brier": 0.288251,
-        "brier_skill_vs_0_25_pct": -15.3,
-        "log_loss": 0.774395,
-        "roc_auc": 0.38695,
-        "accuracy_pct": 40.79,
-        "ece_10_bin": 0.164181
-      },
-      "calibration_history_rows": 760,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2025-12-23",
-      "train_last_feature_date": "2025-11-25",
-      "last_training_label_end_date": "2025-12-23",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-01-23",
-      "test_end": "2026-02-20",
-      "train_rows": 3800,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.15",
-      "brier": 0.249364,
-      "accuracy_pct": 48.68,
-      "logistic_calibrator": "shrink_0.15",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.46842,
-        "brier": 0.249364,
-        "brier_skill_vs_0_25_pct": 0.254,
-        "log_loss": 0.691875,
-        "roc_auc": 0.58905,
-        "accuracy_pct": 48.68,
-        "ece_10_bin": 0.037562
-      },
-      "random_forest_calibrator": "shrink_0.15",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.46842,
-        "brier": 0.250405,
-        "brier_skill_vs_0_25_pct": -0.162,
-        "log_loss": 0.693958,
-        "roc_auc": 0.4988,
-        "accuracy_pct": 51.05,
-        "ece_10_bin": 0.033645
-      },
-      "calibration_history_rows": 1140,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-01-22",
-      "train_last_feature_date": "2025-12-23",
-      "last_training_label_end_date": "2026-01-22",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-02-23",
-      "test_end": "2026-03-23",
-      "train_rows": 4180,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.15",
-      "brier": 0.248537,
-      "accuracy_pct": 51.84,
-      "logistic_calibrator": "shrink_0.15",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.49474,
-        "brier": 0.248537,
-        "brier_skill_vs_0_25_pct": 0.585,
-        "log_loss": 0.690219,
-        "roc_auc": 0.65104,
-        "accuracy_pct": 51.84,
-        "ece_10_bin": 0.016523
-      },
-      "random_forest_calibrator": "shrink_0.15",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.49474,
-        "brier": 0.246461,
-        "brier_skill_vs_0_25_pct": 1.415,
-        "log_loss": 0.686066,
-        "roc_auc": 0.67422,
-        "accuracy_pct": 63.42,
-        "ece_10_bin": 0.122006
-      },
-      "calibration_history_rows": 1520,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-02-20",
-      "train_last_feature_date": "2026-01-22",
-      "last_training_label_end_date": "2026-02-20",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-03-24",
-      "test_end": "2026-04-24",
-      "train_rows": 4560,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.5",
-      "brier": 0.252615,
-      "accuracy_pct": 53.16,
-      "logistic_calibrator": "shrink_0.5",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.51053,
-        "brier": 0.252615,
-        "brier_skill_vs_0_25_pct": -1.046,
-        "log_loss": 0.698444,
-        "roc_auc": 0.43867,
-        "accuracy_pct": 53.16,
-        "ece_10_bin": 0.026756
-      },
-      "random_forest_calibrator": "shrink_0.15",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.51053,
-        "brier": 0.250226,
-        "brier_skill_vs_0_25_pct": -0.09,
-        "log_loss": 0.693599,
-        "roc_auc": 0.49019,
-        "accuracy_pct": 53.95,
-        "ece_10_bin": 0.025328
-      },
-      "calibration_history_rows": 1900,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-03-23",
-      "train_last_feature_date": "2026-02-20",
-      "last_training_label_end_date": "2026-03-23",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-04-27",
-      "test_end": "2026-05-25",
-      "train_rows": 4940,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.5",
-      "brier": 0.250095,
-      "accuracy_pct": 49.74,
-      "logistic_calibrator": "shrink_0.5",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.52895,
-        "brier": 0.250095,
-        "brier_skill_vs_0_25_pct": -0.038,
-        "log_loss": 0.693332,
-        "roc_auc": 0.53462,
-        "accuracy_pct": 49.74,
-        "ece_10_bin": 0.035862
-      },
-      "random_forest_calibrator": "shrink_0.5",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.52895,
-        "brier": 0.248788,
-        "brier_skill_vs_0_25_pct": 0.485,
-        "log_loss": 0.690829,
-        "roc_auc": 0.55674,
-        "accuracy_pct": 61.05,
-        "ece_10_bin": 0.089624
-      },
-      "calibration_history_rows": 2280,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-04-24",
-      "train_last_feature_date": "2026-03-23",
-      "last_training_label_end_date": "2026-04-24",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-05-26",
-      "test_end": "2026-06-23",
-      "train_rows": 5320,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "isotonic_shrunk",
-      "brier": 0.256646,
-      "accuracy_pct": 45.53,
-      "logistic_calibrator": "isotonic_shrunk",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.6,
-        "brier": 0.256646,
-        "brier_skill_vs_0_25_pct": -2.658,
-        "log_loss": 0.707501,
-        "roc_auc": 0.49867,
-        "accuracy_pct": 45.53,
-        "ece_10_bin": 0.102224
-      },
-      "random_forest_calibrator": "shrink_0.5",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.6,
-        "brier": 0.254258,
-        "brier_skill_vs_0_25_pct": -1.703,
-        "log_loss": 0.702059,
-        "roc_auc": 0.51176,
-        "accuracy_pct": 47.63,
-        "ece_10_bin": 0.113423
-      },
-      "calibration_history_rows": 2660,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-05-25",
-      "train_last_feature_date": "2026-04-24",
-      "last_training_label_end_date": "2026-05-25",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-06-24",
-      "test_end": "2026-07-22",
-      "train_rows": 5700,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.15",
-      "brier": 0.247108,
-      "accuracy_pct": 61.58,
-      "logistic_calibrator": "shrink_0.15",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.56842,
-        "brier": 0.247108,
-        "brier_skill_vs_0_25_pct": 1.157,
-        "log_loss": 0.687361,
-        "roc_auc": 0.70836,
-        "accuracy_pct": 61.58,
-        "ece_10_bin": 0.109374
-      },
-      "random_forest_calibrator": "isotonic_shrunk",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.56842,
-        "brier": 0.248118,
-        "brier_skill_vs_0_25_pct": 0.753,
-        "log_loss": 0.689385,
-        "roc_auc": 0.603,
-        "accuracy_pct": 56.05,
-        "ece_10_bin": 0.082226
-      },
-      "calibration_history_rows": 3040,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-06-23",
-      "train_last_feature_date": "2026-05-25",
-      "last_training_label_end_date": "2026-06-23",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-07-23",
-      "test_end": "2026-08-19",
-      "train_rows": 6080,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.15",
-      "brier": 0.249966,
-      "accuracy_pct": 53.16,
-      "logistic_calibrator": "shrink_0.15",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.45526,
-        "brier": 0.249966,
-        "brier_skill_vs_0_25_pct": 0.014,
-        "log_loss": 0.69308,
-        "roc_auc": 0.50088,
-        "accuracy_pct": 53.16,
-        "ece_10_bin": 0.042658
-      },
-      "random_forest_calibrator": "shrink_0.15",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.45526,
-        "brier": 0.249672,
-        "brier_skill_vs_0_25_pct": 0.131,
-        "log_loss": 0.692491,
-        "roc_auc": 0.49792,
-        "accuracy_pct": 52.11,
-        "ece_10_bin": 0.041566
-      },
-      "calibration_history_rows": 3420,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-07-22",
-      "train_last_feature_date": "2026-06-23",
-      "last_training_label_end_date": "2026-07-22",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-08-20",
-      "test_end": "2026-09-17",
-      "train_rows": 6460,
-      "test_rows": 380,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.5",
-      "brier": 0.246185,
-      "accuracy_pct": 57.11,
-      "logistic_calibrator": "shrink_0.5",
-      "logistic": {
-        "sample_count": 380,
-        "positive_rate": 0.40789,
-        "brier": 0.246185,
-        "brier_skill_vs_0_25_pct": 1.526,
-        "log_loss": 0.685509,
-        "roc_auc": 0.61689,
-        "accuracy_pct": 57.11,
-        "ece_10_bin": 0.087359
-      },
-      "random_forest_calibrator": "shrink_0.5",
-      "random_forest": {
-        "sample_count": 380,
-        "positive_rate": 0.40789,
-        "brier": 0.242324,
-        "brier_skill_vs_0_25_pct": 3.071,
-        "log_loss": 0.677692,
-        "roc_auc": 0.59435,
-        "accuracy_pct": 59.47,
-        "ece_10_bin": 0.080548
-      },
-      "calibration_history_rows": 3800,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-08-19",
-      "train_last_feature_date": "2026-07-22",
-      "last_training_label_end_date": "2026-08-19",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    },
-    {
-      "test_start": "2026-09-18",
-      "test_end": "2026-10-09",
-      "train_rows": 6840,
-      "test_rows": 285,
-      "purge_sessions": 20,
-      "calibrator": "shrink_0.5",
-      "brier": 0.253948,
-      "accuracy_pct": 44.21,
-      "logistic_calibrator": "shrink_0.5",
-      "logistic": {
-        "sample_count": 285,
-        "positive_rate": 0.45614,
-        "brier": 0.253948,
-        "brier_skill_vs_0_25_pct": -1.579,
-        "log_loss": 0.701061,
-        "roc_auc": 0.42526,
-        "accuracy_pct": 44.21,
-        "ece_10_bin": 0.074144
-      },
-      "random_forest_calibrator": "shrink_0.3",
-      "random_forest": {
-        "sample_count": 285,
-        "positive_rate": 0.45614,
-        "brier": 0.258648,
-        "brier_skill_vs_0_25_pct": -3.459,
-        "log_loss": 0.71049,
-        "roc_auc": 0.30424,
-        "accuracy_pct": 35.79,
-        "ece_10_bin": 0.161083
-      },
-      "calibration_history_rows": 4180,
-      "calibration_labels_matured_before_test": true,
-      "latest_calibration_label_end_date": "2026-09-17",
-      "train_last_feature_date": "2026-08-19",
-      "last_training_label_end_date": "2026-09-17",
-      "purge_invariant_pass": true,
-      "selected_model": "regularized_logistic_regression"
-    }
-  ],
+  "brier_neutral_50": 0.25,
+  "brier_train_base_rate": 0.250451,
+  "brier_skill_pct": 0.0,
+  "log_loss": 0.693147,
+  "accuracy_pct": 50.9053,
+  "roc_auc": 0.5,
+  "ece": 0.009053,
   "reliability_bins": [
     {
-      "bin": "<44%",
-      "predicted": 0.344,
-      "observed": 0.6757,
-      "count": 37
-    },
-    {
-      "bin": "44-48%",
-      "predicted": 0.4636,
-      "observed": 0.4646,
-      "count": 480
-    },
-    {
-      "bin": "48-52%",
-      "predicted": 0.5014,
-      "observed": 0.4902,
-      "count": 3262
-    },
-    {
-      "bin": "52-56%",
-      "predicted": 0.5342,
-      "observed": 0.5542,
-      "count": 839
-    },
-    {
-      "bin": ">56%",
-      "predicted": 0.6062,
-      "observed": 0.4978,
-      "count": 227
+      "bin": "50-60%",
+      "predicted": 0.5,
+      "observed": 0.5091,
+      "count": 2375
     }
   ],
+  "feature_weights": {
+    "mom_20d": -0.014064,
+    "mom_60d": -0.186417,
+    "rel_mom_20d": -0.084719,
+    "vol_20d": 0.067464,
+    "vol_ratio": -0.032778,
+    "range_pos": 0.071298
+  },
   "priors": {
-    "ADANIENT": 0.5294,
-    "BAJFINANCE": 0.4874,
-    "BHARTIARTL": 0.4701,
-    "HCLTECH": 0.4469,
-    "HDFCBANK": 0.4545,
-    "HINDUNILVR": 0.4642,
-    "ICICIBANK": 0.4644,
-    "INFY": 0.4567,
-    "ITC": 0.4626,
-    "KOTAKBANK": 0.4532,
-    "LICI": 0.4777,
-    "LT": 0.4798,
-    "MARUTI": 0.4802,
-    "RELIANCE": 0.4765,
-    "SBIN": 0.4729,
-    "SUNPHARMA": 0.4811,
-    "TCS": 0.4627,
-    "TITAN": 0.5075,
-    "ULTRACEMCO": 0.4748
+    "RELIANCE": 0.5,
+    "TCS": 0.5,
+    "HDFCBANK": 0.5,
+    "ICICIBANK": 0.5,
+    "INFY": 0.5,
+    "BHARTIARTL": 0.5,
+    "SBIN": 0.5,
+    "LICI": 0.5,
+    "ITC": 0.5,
+    "HINDUNILVR": 0.5,
+    "LT": 0.5,
+    "BAJFINANCE": 0.5,
+    "HCLTECH": 0.5,
+    "MARUTI": 0.5,
+    "SUNPHARMA": 0.5,
+    "ADANIENT": 0.5,
+    "KOTAKBANK": 0.5,
+    "TITAN": 0.5,
+    "ULTRACEMCO": 0.5,
+    "TATAMOTORS": 0.5
+  },
+  "raw_model_priors": {
+    "RELIANCE": 0.5,
+    "TCS": 0.5,
+    "HDFCBANK": 0.5,
+    "ICICIBANK": 0.5,
+    "INFY": 0.5,
+    "BHARTIARTL": 0.5,
+    "SBIN": 0.5,
+    "LICI": 0.5,
+    "ITC": 0.5,
+    "HINDUNILVR": 0.5,
+    "LT": 0.5,
+    "BAJFINANCE": 0.5,
+    "HCLTECH": 0.5,
+    "MARUTI": 0.5,
+    "SUNPHARMA": 0.5,
+    "ADANIENT": 0.5,
+    "KOTAKBANK": 0.5,
+    "TITAN": 0.5,
+    "ULTRACEMCO": 0.5,
+    "TATAMOTORS": 0.5
   },
   "companies": {
     "RELIANCE": {
@@ -754,1256 +1036,227 @@
       "sector": "Energy & Telecom",
       "last_close": 1324.9,
       "last_date": "2026-12-09",
-      "beta": 1.135,
+      "beta": 1.029,
       "annual_vol": 0.3129,
       "mom_20d_pct": 0.04,
       "rel_mom_20d_pct": -3.63,
-      "p_prior": 0.4765,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 53.6,
-          "contribution_pp": -0.71,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 21.1,
-          "contribution_pp": -0.6,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 21.1,
-          "contribution_pp": -0.6,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 59.4,
-          "contribution_pp": -0.43,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "TCS": {
       "company": "TCS",
       "sector": "IT",
       "last_close": 2693.0,
       "last_date": "2026-12-09",
-      "beta": 0.859,
+      "beta": 0.818,
       "annual_vol": 0.3331,
       "mom_20d_pct": 8.79,
       "rel_mom_20d_pct": 5.12,
-      "p_prior": 0.4627,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 72.6,
-          "contribution_pp": -2.88,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 78.9,
-          "contribution_pp": 0.27,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 78.9,
-          "contribution_pp": 0.27,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 66.9,
-          "contribution_pp": 0.31,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "HDFCBANK": {
       "company": "HDFCBANK",
       "sector": "Banking",
       "last_close": 866.5,
       "last_date": "2026-12-09",
-      "beta": 1.245,
+      "beta": 1.131,
       "annual_vol": 0.2528,
       "mom_20d_pct": 8.56,
       "rel_mom_20d_pct": 4.9,
-      "p_prior": 0.4545,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 76.1,
-          "contribution_pp": -3.6,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 94.7,
-          "contribution_pp": 0.47,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 94.7,
-          "contribution_pp": 0.47,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 62.5,
-          "contribution_pp": -0.01,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "ICICIBANK": {
       "company": "ICICIBANK",
       "sector": "Banking",
       "last_close": 1665.3,
       "last_date": "2026-12-09",
-      "beta": 1.221,
+      "beta": 0.966,
       "annual_vol": 0.2761,
       "mom_20d_pct": 4.8,
       "rel_mom_20d_pct": 1.13,
-      "p_prior": 0.4644,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 69.9,
-          "contribution_pp": -2.88,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 73.7,
-          "contribution_pp": 0.25,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 73.7,
-          "contribution_pp": 0.25,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 64.8,
-          "contribution_pp": 0.18,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "INFY": {
       "company": "INFY",
       "sector": "IT",
       "last_close": 1252.8,
       "last_date": "2026-12-09",
-      "beta": 1.104,
+      "beta": 0.931,
       "annual_vol": 0.331,
       "mom_20d_pct": 8.55,
       "rel_mom_20d_pct": 4.88,
-      "p_prior": 0.4567,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 73.8,
-          "contribution_pp": -3.54,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 84.2,
-          "contribution_pp": 0.38,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 84.2,
-          "contribution_pp": 0.38,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 63.0,
-          "contribution_pp": 0.03,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "BHARTIARTL": {
       "company": "BHARTIARTL",
       "sector": "Telecom",
       "last_close": 2030.9,
       "last_date": "2026-12-09",
-      "beta": 0.863,
+      "beta": 0.802,
       "annual_vol": 0.2526,
       "mom_20d_pct": -1.99,
       "rel_mom_20d_pct": -5.66,
-      "p_prior": 0.4701,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 61.9,
-          "contribution_pp": -2.72,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 47.4,
-          "contribution_pp": -0.1,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 47.4,
-          "contribution_pp": -0.1,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 62.1,
-          "contribution_pp": -0.07,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "SBIN": {
       "company": "SBIN",
       "sector": "Banking",
       "last_close": 1132.5,
       "last_date": "2026-12-09",
-      "beta": 0.995,
+      "beta": 0.999,
       "annual_vol": 0.2358,
       "mom_20d_pct": 8.69,
       "rel_mom_20d_pct": 5.02,
-      "p_prior": 0.4729,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 63.2,
-          "contribution_pp": -2.45,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 57.9,
-          "contribution_pp": 0.08,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 57.9,
-          "contribution_pp": 0.08,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 63.5,
-          "contribution_pp": 0.1,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "LICI": {
       "company": "LICI",
       "sector": "Insurance",
       "last_close": 411.5,
       "last_date": "2026-12-09",
-      "beta": 0.597,
+      "beta": 0.955,
       "annual_vol": 0.2271,
       "mom_20d_pct": 3.13,
       "rel_mom_20d_pct": -0.54,
-      "p_prior": 0.4777,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 51.0,
-          "contribution_pp": -0.08,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 15.8,
-          "contribution_pp": -0.7,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 15.8,
-          "contribution_pp": -0.7,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 57.0,
-          "contribution_pp": -0.75,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "ITC": {
       "company": "ITC",
       "sector": "FMCG",
       "last_close": 300.5,
       "last_date": "2026-12-09",
-      "beta": 0.924,
+      "beta": 0.678,
       "annual_vol": 0.2646,
       "mom_20d_pct": 7.78,
       "rel_mom_20d_pct": 4.12,
-      "p_prior": 0.4626,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 65.2,
-          "contribution_pp": -2.9,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 63.2,
-          "contribution_pp": 0.16,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 63.2,
-          "contribution_pp": 0.16,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 57.9,
-          "contribution_pp": -0.51,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "HINDUNILVR": {
       "company": "HINDUNILVR",
       "sector": "FMCG",
       "last_close": 2233.6,
       "last_date": "2026-12-09",
-      "beta": 1.111,
+      "beta": 0.669,
       "annual_vol": 0.2532,
       "mom_20d_pct": 13.29,
       "rel_mom_20d_pct": 9.62,
-      "p_prior": 0.4642,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 65.9,
-          "contribution_pp": -2.76,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 68.4,
-          "contribution_pp": 0.22,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 68.4,
-          "contribution_pp": 0.22,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 59.0,
-          "contribution_pp": -0.36,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "LT": {
       "company": "LT",
       "sector": "Infrastructure",
       "last_close": 4137.5,
       "last_date": "2026-12-09",
-      "beta": 0.955,
+      "beta": 1.26,
       "annual_vol": 0.2118,
       "mom_20d_pct": -1.14,
       "rel_mom_20d_pct": -4.8,
-      "p_prior": 0.4798,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 55.5,
-          "contribution_pp": -1.17,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 36.8,
-          "contribution_pp": -0.3,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 36.8,
-          "contribution_pp": -0.3,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 60.8,
-          "contribution_pp": -0.25,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "BAJFINANCE": {
       "company": "BAJFINANCE",
       "sector": "Finance",
       "last_close": 1090.9,
       "last_date": "2026-12-09",
-      "beta": 1.449,
+      "beta": 1.361,
       "annual_vol": 0.3456,
       "mom_20d_pct": 2.45,
       "rel_mom_20d_pct": -1.22,
-      "p_prior": 0.4874,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 55.0,
-          "contribution_pp": -0.54,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 31.6,
-          "contribution_pp": -0.21,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 31.6,
-          "contribution_pp": -0.21,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 67.0,
-          "contribution_pp": 0.3,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "HCLTECH": {
       "company": "HCLTECH",
       "sector": "IT",
       "last_close": 1604.6,
       "last_date": "2026-12-09",
-      "beta": 0.845,
+      "beta": 0.895,
       "annual_vol": 0.3567,
       "mom_20d_pct": 14.04,
       "rel_mom_20d_pct": 10.38,
-      "p_prior": 0.4469,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 81.6,
-          "contribution_pp": -4.14,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 100.0,
-          "contribution_pp": 0.5,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 100.0,
-          "contribution_pp": 0.5,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 65.1,
-          "contribution_pp": 0.18,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "MARUTI": {
       "company": "MARUTI",
       "sector": "Auto",
       "last_close": 13500.0,
       "last_date": "2026-12-09",
-      "beta": 1.003,
+      "beta": 0.993,
       "annual_vol": 0.2967,
       "mom_20d_pct": 4.42,
       "rel_mom_20d_pct": 0.76,
-      "p_prior": 0.4802,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 57.0,
-          "contribution_pp": -1.54,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 42.1,
-          "contribution_pp": -0.2,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 42.1,
-          "contribution_pp": -0.2,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 62.3,
-          "contribution_pp": -0.04,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "SUNPHARMA": {
       "company": "SUNPHARMA",
       "sector": "Pharma",
       "last_close": 1937.1,
       "last_date": "2026-12-09",
-      "beta": 0.61,
+      "beta": 0.57,
       "annual_vol": 0.203,
       "mom_20d_pct": 1.71,
       "rel_mom_20d_pct": -1.96,
-      "p_prior": 0.4811,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 53.9,
-          "contribution_pp": -0.78,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 26.3,
-          "contribution_pp": -0.5,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 26.3,
-          "contribution_pp": -0.5,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 61.8,
-          "contribution_pp": -0.11,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "ADANIENT": {
       "company": "ADANIENT",
       "sector": "Conglomerate",
       "last_close": 2514.0,
       "last_date": "2026-12-09",
-      "beta": 1.038,
+      "beta": 1.462,
       "annual_vol": 0.3253,
       "mom_20d_pct": -7.11,
       "rel_mom_20d_pct": -10.77,
-      "p_prior": 0.5294,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 31.0,
-          "contribution_pp": 2.12,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 5.3,
-          "contribution_pp": -0.4,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 5.3,
-          "contribution_pp": -0.4,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 62.4,
-          "contribution_pp": -0.01,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "KOTAKBANK": {
       "company": "KOTAKBANK",
       "sector": "Banking",
       "last_close": 518.7,
       "last_date": "2026-12-09",
-      "beta": 0.86,
+      "beta": 0.974,
       "annual_vol": 0.2333,
       "mom_20d_pct": 8.18,
       "rel_mom_20d_pct": 4.51,
-      "p_prior": 0.4532,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 75.3,
-          "contribution_pp": -3.71,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 89.5,
-          "contribution_pp": 0.44,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 89.5,
-          "contribution_pp": 0.44,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 61.5,
-          "contribution_pp": -0.09,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "TITAN": {
       "company": "TITAN",
       "sector": "Consumer",
       "last_close": 4765.8,
       "last_date": "2026-12-09",
-      "beta": 0.723,
+      "beta": 0.9,
       "annual_vol": 0.2717,
       "mom_20d_pct": -4.78,
       "rel_mom_20d_pct": -8.45,
-      "p_prior": 0.5075,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 45.2,
-          "contribution_pp": 0.25,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 10.5,
-          "contribution_pp": -0.15,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 10.5,
-          "contribution_pp": -0.15,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 70.3,
-          "contribution_pp": 0.19,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
     },
     "ULTRACEMCO": {
       "company": "ULTRACEMCO",
       "sector": "Materials",
       "last_close": 12235.0,
       "last_date": "2026-12-09",
-      "beta": 1.127,
+      "beta": 1.131,
       "annual_vol": 0.2544,
       "mom_20d_pct": -0.33,
       "rel_mom_20d_pct": -3.99,
-      "p_prior": 0.4748,
-      "drivers": [
-        {
-          "feature": "mom_60d",
-          "label": "60-session price reversal",
-          "rank_pct": 62.2,
-          "contribution_pp": -2.29,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_mom_60d",
-          "label": "Cross-sectional 60d momentum rank",
-          "rank_pct": 52.6,
-          "contribution_pp": -0.0,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "cs_rank_rel_60d",
-          "label": "Cross-sectional NIFTY-relative rank",
-          "rank_pct": 52.6,
-          "contribution_pp": -0.0,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        },
-        {
-          "feature": "down_vol_20d",
-          "label": "20-session downside volatility premium",
-          "rank_pct": 64.8,
-          "contribution_pp": 0.23,
-          "interpretation": "approximate feature-direction attribution; not a causal effect"
-        }
-      ]
+      "p_prior": 0.5
+    },
+    "TATAMOTORS": {
+      "company": "TATAMOTORS",
+      "sector": "Auto",
+      "last_close": 0.0,
+      "last_date": "2026-11-09",
+      "beta": 1.25,
+      "annual_vol": 0.32,
+      "mom_20d_pct": 0.0,
+      "rel_mom_20d_pct": 0.0,
+      "p_prior": 0.5
     }
   },
-  "backtest": {
-    "start_date": "2025-09-26",
-    "end_date": "2026-10-09",
-    "trading_sessions": 255,
-    "rebalance_count": 13,
-    "portfolio_total_return_pct": -6.94,
-    "nifty_total_return_pct": -9.52,
-    "portfolio_ann_return_pct": -6.86,
-    "nifty_ann_return_pct": -9.42,
-    "portfolio_ann_vol_pct": 11.65,
-    "nifty_ann_vol_pct": 13.4,
-    "portfolio_sharpe": -1.02,
-    "nifty_sharpe": -1.08,
-    "portfolio_sortino": -1.38,
-    "portfolio_max_drawdown_pct": -12.66,
-    "nifty_max_drawdown_pct": -15.56,
-    "drawdown_reduction_pct": 2.9,
-    "equity_curve": [
-      {
-        "date": "2025-09-26",
-        "portfolio_nav": 98.89,
-        "nifty_nav": 99.05,
-        "drawdown_pct": -1.11,
-        "nifty_drawdown_pct": -0.95
-      },
-      {
-        "date": "2025-10-03",
-        "portfolio_nav": 100.44,
-        "nifty_nav": 100.01,
-        "drawdown_pct": 0.0,
-        "nifty_drawdown_pct": 0.0
-      },
-      {
-        "date": "2025-10-09",
-        "portfolio_nav": 102.29,
-        "nifty_nav": 101.17,
-        "drawdown_pct": 0.0,
-        "nifty_drawdown_pct": 0.0
-      },
-      {
-        "date": "2025-10-15",
-        "portfolio_nav": 102.29,
-        "nifty_nav": 101.74,
-        "drawdown_pct": -0.08,
-        "nifty_drawdown_pct": 0.0
-      },
-      {
-        "date": "2025-10-21",
-        "portfolio_nav": 104.06,
-        "nifty_nav": 103.93,
-        "drawdown_pct": -0.23,
-        "nifty_drawdown_pct": 0.0
-      },
-      {
-        "date": "2025-10-28",
-        "portfolio_nav": 104.32,
-        "nifty_nav": 104.2,
-        "drawdown_pct": -0.29,
-        "nifty_drawdown_pct": -0.11
-      },
-      {
-        "date": "2025-11-03",
-        "portfolio_nav": 104.11,
-        "nifty_nav": 103.51,
-        "drawdown_pct": -0.84,
-        "nifty_drawdown_pct": -1.12
-      },
-      {
-        "date": "2025-11-10",
-        "portfolio_nav": 102.55,
-        "nifty_nav": 102.75,
-        "drawdown_pct": -2.32,
-        "nifty_drawdown_pct": -1.84
-      },
-      {
-        "date": "2025-11-14",
-        "portfolio_nav": 104.17,
-        "nifty_nav": 104.09,
-        "drawdown_pct": -0.78,
-        "nifty_drawdown_pct": -0.55
-      },
-      {
-        "date": "2025-11-20",
-        "portfolio_nav": 104.45,
-        "nifty_nav": 105.23,
-        "drawdown_pct": -0.51,
-        "nifty_drawdown_pct": 0.0
-      },
-      {
-        "date": "2025-11-26",
-        "portfolio_nav": 104.12,
-        "nifty_nav": 105.28,
-        "drawdown_pct": -0.83,
-        "nifty_drawdown_pct": 0.0
-      },
-      {
-        "date": "2025-12-02",
-        "portfolio_nav": 104.23,
-        "nifty_nav": 104.59,
-        "drawdown_pct": -0.72,
-        "nifty_drawdown_pct": -0.7
-      },
-      {
-        "date": "2025-12-08",
-        "portfolio_nav": 102.9,
-        "nifty_nav": 104.3,
-        "drawdown_pct": -2.0,
-        "nifty_drawdown_pct": -0.97
-      },
-      {
-        "date": "2025-12-12",
-        "portfolio_nav": 103.33,
-        "nifty_nav": 104.64,
-        "drawdown_pct": -1.58,
-        "nifty_drawdown_pct": -0.64
-      },
-      {
-        "date": "2025-12-18",
-        "portfolio_nav": 102.58,
-        "nifty_nav": 103.72,
-        "drawdown_pct": -2.3,
-        "nifty_drawdown_pct": -1.53
-      },
-      {
-        "date": "2025-12-24",
-        "portfolio_nav": 103.6,
-        "nifty_nav": 105.03,
-        "drawdown_pct": -1.33,
-        "nifty_drawdown_pct": -0.28
-      },
-      {
-        "date": "2025-12-31",
-        "portfolio_nav": 103.18,
-        "nifty_nav": 104.98,
-        "drawdown_pct": -1.73,
-        "nifty_drawdown_pct": -0.33
-      },
-      {
-        "date": "2026-01-06",
-        "portfolio_nav": 102.36,
-        "nifty_nav": 105.17,
-        "drawdown_pct": -2.51,
-        "nifty_drawdown_pct": -0.57
-      },
-      {
-        "date": "2026-01-12",
-        "portfolio_nav": 100.83,
-        "nifty_nav": 103.61,
-        "drawdown_pct": -3.97,
-        "nifty_drawdown_pct": -2.04
-      },
-      {
-        "date": "2026-01-19",
-        "portfolio_nav": 99.8,
-        "nifty_nav": 102.79,
-        "drawdown_pct": -4.95,
-        "nifty_drawdown_pct": -2.82
-      },
-      {
-        "date": "2026-01-23",
-        "portfolio_nav": 97.9,
-        "nifty_nav": 100.63,
-        "drawdown_pct": -6.75,
-        "nifty_drawdown_pct": -4.86
-      },
-      {
-        "date": "2026-01-30",
-        "portfolio_nav": 98.43,
-        "nifty_nav": 101.73,
-        "drawdown_pct": -6.25,
-        "nifty_drawdown_pct": -3.83
-      },
-      {
-        "date": "2026-02-05",
-        "portfolio_nav": 100.68,
-        "nifty_nav": 103.02,
-        "drawdown_pct": -4.11,
-        "nifty_drawdown_pct": -2.6
-      },
-      {
-        "date": "2026-02-11",
-        "portfolio_nav": 101.93,
-        "nifty_nav": 104.27,
-        "drawdown_pct": -2.92,
-        "nifty_drawdown_pct": -1.42
-      },
-      {
-        "date": "2026-02-17",
-        "portfolio_nav": 102.38,
-        "nifty_nav": 103.35,
-        "drawdown_pct": -2.49,
-        "nifty_drawdown_pct": -2.29
-      },
-      {
-        "date": "2026-02-23",
-        "portfolio_nav": 102.53,
-        "nifty_nav": 103.3,
-        "drawdown_pct": -2.34,
-        "nifty_drawdown_pct": -2.34
-      },
-      {
-        "date": "2026-02-27",
-        "portfolio_nav": 100.21,
-        "nifty_nav": 101.16,
-        "drawdown_pct": -4.55,
-        "nifty_drawdown_pct": -4.37
-      },
-      {
-        "date": "2026-03-06",
-        "portfolio_nav": 98.68,
-        "nifty_nav": 98.23,
-        "drawdown_pct": -6.01,
-        "nifty_drawdown_pct": -7.13
-      },
-      {
-        "date": "2026-03-12",
-        "portfolio_nav": 96.33,
-        "nifty_nav": 94.97,
-        "drawdown_pct": -8.25,
-        "nifty_drawdown_pct": -10.21
-      },
-      {
-        "date": "2026-03-18",
-        "portfolio_nav": 96.96,
-        "nifty_nav": 95.53,
-        "drawdown_pct": -7.65,
-        "nifty_drawdown_pct": -9.69
-      },
-      {
-        "date": "2026-03-24",
-        "portfolio_nav": 94.7,
-        "nifty_nav": 92.05,
-        "drawdown_pct": -9.81,
-        "nifty_drawdown_pct": -12.98
-      },
-      {
-        "date": "2026-04-01",
-        "portfolio_nav": 94.37,
-        "nifty_nav": 91.12,
-        "drawdown_pct": -10.12,
-        "nifty_drawdown_pct": -13.86
-      },
-      {
-        "date": "2026-04-08",
-        "portfolio_nav": 99.3,
-        "nifty_nav": 96.41,
-        "drawdown_pct": -5.42,
-        "nifty_drawdown_pct": -8.85
-      },
-      {
-        "date": "2026-04-15",
-        "portfolio_nav": 99.18,
-        "nifty_nav": 97.35,
-        "drawdown_pct": -5.53,
-        "nifty_drawdown_pct": -7.97
-      },
-      {
-        "date": "2026-04-21",
-        "portfolio_nav": 100.32,
-        "nifty_nav": 98.74,
-        "drawdown_pct": -4.45,
-        "nifty_drawdown_pct": -6.65
-      },
-      {
-        "date": "2026-04-27",
-        "portfolio_nav": 98.02,
-        "nifty_nav": 96.79,
-        "drawdown_pct": -6.64,
-        "nifty_drawdown_pct": -8.49
-      },
-      {
-        "date": "2026-05-04",
-        "portfolio_nav": 98.83,
-        "nifty_nav": 96.9,
-        "drawdown_pct": -5.87,
-        "nifty_drawdown_pct": -8.39
-      },
-      {
-        "date": "2026-05-08",
-        "portfolio_nav": 98.92,
-        "nifty_nav": 97.13,
-        "drawdown_pct": -5.78,
-        "nifty_drawdown_pct": -8.18
-      },
-      {
-        "date": "2026-05-14",
-        "portfolio_nav": 97.13,
-        "nifty_nav": 95.17,
-        "drawdown_pct": -7.49,
-        "nifty_drawdown_pct": -10.02
-      },
-      {
-        "date": "2026-05-20",
-        "portfolio_nav": 98.32,
-        "nifty_nav": 95.05,
-        "drawdown_pct": -6.35,
-        "nifty_drawdown_pct": -10.14
-      },
-      {
-        "date": "2026-05-26",
-        "portfolio_nav": 97.9,
-        "nifty_nav": 96.07,
-        "drawdown_pct": -6.76,
-        "nifty_drawdown_pct": -9.17
-      },
-      {
-        "date": "2026-06-02",
-        "portfolio_nav": 98.93,
-        "nifty_nav": 94.35,
-        "drawdown_pct": -5.77,
-        "nifty_drawdown_pct": -10.81
-      },
-      {
-        "date": "2026-06-08",
-        "portfolio_nav": 95.86,
-        "nifty_nav": 92.9,
-        "drawdown_pct": -8.7,
-        "nifty_drawdown_pct": -12.18
-      },
-      {
-        "date": "2026-06-12",
-        "portfolio_nav": 96.66,
-        "nifty_nav": 94.91,
-        "drawdown_pct": -7.94,
-        "nifty_drawdown_pct": -10.28
-      },
-      {
-        "date": "2026-06-18",
-        "portfolio_nav": 99.2,
-        "nifty_nav": 97.1,
-        "drawdown_pct": -5.52,
-        "nifty_drawdown_pct": -8.21
-      },
-      {
-        "date": "2026-06-24",
-        "portfolio_nav": 96.6,
-        "nifty_nav": 96.51,
-        "drawdown_pct": -7.99,
-        "nifty_drawdown_pct": -8.76
-      },
-      {
-        "date": "2026-07-01",
-        "portfolio_nav": 97.47,
-        "nifty_nav": 96.44,
-        "drawdown_pct": -7.16,
-        "nifty_drawdown_pct": -8.82
-      },
-      {
-        "date": "2026-07-07",
-        "portfolio_nav": 98.2,
-        "nifty_nav": 98.02,
-        "drawdown_pct": -6.47,
-        "nifty_drawdown_pct": -7.33
-      },
-      {
-        "date": "2026-07-13",
-        "portfolio_nav": 96.85,
-        "nifty_nav": 97.27,
-        "drawdown_pct": -7.75,
-        "nifty_drawdown_pct": -8.04
-      },
-      {
-        "date": "2026-07-17",
-        "portfolio_nav": 97.58,
-        "nifty_nav": 97.76,
-        "drawdown_pct": -7.06,
-        "nifty_drawdown_pct": -7.57
-      },
-      {
-        "date": "2026-07-23",
-        "portfolio_nav": 97.04,
-        "nifty_nav": 95.9,
-        "drawdown_pct": -7.58,
-        "nifty_drawdown_pct": -9.34
-      },
-      {
-        "date": "2026-07-29",
-        "portfolio_nav": 97.73,
-        "nifty_nav": 97.43,
-        "drawdown_pct": -6.92,
-        "nifty_drawdown_pct": -7.89
-      },
-      {
-        "date": "2026-08-04",
-        "portfolio_nav": 97.76,
-        "nifty_nav": 98.89,
-        "drawdown_pct": -6.89,
-        "nifty_drawdown_pct": -6.51
-      },
-      {
-        "date": "2026-08-10",
-        "portfolio_nav": 98.04,
-        "nifty_nav": 98.77,
-        "drawdown_pct": -6.62,
-        "nifty_drawdown_pct": -6.63
-      },
-      {
-        "date": "2026-08-14",
-        "portfolio_nav": 97.92,
-        "nifty_nav": 97.89,
-        "drawdown_pct": -6.73,
-        "nifty_drawdown_pct": -7.45
-      },
-      {
-        "date": "2026-08-20",
-        "portfolio_nav": 97.51,
-        "nifty_nav": 97.35,
-        "drawdown_pct": -7.13,
-        "nifty_drawdown_pct": -7.96
-      },
-      {
-        "date": "2026-08-26",
-        "portfolio_nav": 98.14,
-        "nifty_nav": 97.26,
-        "drawdown_pct": -6.52,
-        "nifty_drawdown_pct": -8.06
-      },
-      {
-        "date": "2026-09-01",
-        "portfolio_nav": 97.2,
-        "nifty_nav": 96.65,
-        "drawdown_pct": -7.42,
-        "nifty_drawdown_pct": -8.63
-      },
-      {
-        "date": "2026-09-07",
-        "portfolio_nav": 96.79,
-        "nifty_nav": 95.53,
-        "drawdown_pct": -7.82,
-        "nifty_drawdown_pct": -9.68
-      },
-      {
-        "date": "2026-09-11",
-        "portfolio_nav": 95.94,
-        "nifty_nav": 94.0,
-        "drawdown_pct": -8.62,
-        "nifty_drawdown_pct": -11.13
-      },
-      {
-        "date": "2026-09-18",
-        "portfolio_nav": 95.63,
-        "nifty_nav": 93.8,
-        "drawdown_pct": -8.91,
-        "nifty_drawdown_pct": -11.33
-      },
-      {
-        "date": "2026-09-24",
-        "portfolio_nav": 95.19,
-        "nifty_nav": 92.66,
-        "drawdown_pct": -9.34,
-        "nifty_drawdown_pct": -12.4
-      },
-      {
-        "date": "2026-09-30",
-        "portfolio_nav": 93.63,
-        "nifty_nav": 90.88,
-        "drawdown_pct": -10.83,
-        "nifty_drawdown_pct": -14.08
-      },
-      {
-        "date": "2026-10-07",
-        "portfolio_nav": 93.01,
-        "nifty_nav": 90.81,
-        "drawdown_pct": -11.41,
-        "nifty_drawdown_pct": -14.15
-      },
-      {
-        "date": "2026-10-09",
-        "portfolio_nav": 93.06,
-        "nifty_nav": 90.48,
-        "drawdown_pct": -11.37,
-        "nifty_drawdown_pct": -14.46
-      }
-    ],
-    "note": "Risk-budget simulation only (20% cash reserve + inverse-vol caps). Because OOS Brier skill is not positive, do NOT attribute return differences to forecasting alpha; drawdown reduction primarily reflects the 20% cash buffer and volatility scaling."
-  },
-  "warning": "Honest disclosure: historical OOS Brier score is compared with an always-50%-probability forecast baseline (Brier score 0.25), not a 0.50 Brier-score baseline. The measured result does not demonstrate positive Brier skill on this sample. Do not claim positive forecasting alpha; treat probabilities as conservative, risk-bounded priors."
+  "last_market_data_date": "2026-11-09",
+  "limitations": [
+    "Historical snapshot only; not a prospective live test.",
+    "Model selection and shrinkage are estimated on earlier expanding-window folds; the final holdout is evaluated once.",
+    "If the predefined eligibility gate fails, application priors are neutral 0.5 rather than presenting an unproven directional edge.",
+    "Features are price/volume technical features; they do not include complete financial-statement fundamentals."
+  ]
 }

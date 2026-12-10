@@ -1,44 +1,24 @@
-# Google Cloud Run Deployment Notes
+# Cloud Run deployment notes
 
-## Local release gate
+## Current state
 
-Run on a machine with network access to npm and Python package registries:
+This project can be built as a Next.js Node server once dependencies are installed. No durable shared database or distributed rate limiter is configured. `lib/search.ts` runtime feed data and `lib/rate-limit.ts` counters are process-local. They are not persistent across restarts and are not consistent across Cloud Run instances.
+
+## Required production work before multi-instance use
+
+1. Add a durable shared store for feed items and source verification metadata (for example, Firestore or Cloud SQL, subject to billing and quota review).
+2. Add a distributed rate limiter.
+3. Add outbound egress controls/DNS pinning for source fetches; domain allowlisting alone is not complete SSRF protection.
+4. Configure secrets via Secret Manager or environment variables, never in the image or repository.
+5. Set a minimum/maximum instance policy appropriate to the demo, and make state limitations explicit if running one instance.
+6. Verify health, feed insertion, process restart, and cross-instance behaviour after deployment.
+
+## Build/run
 
 ```bash
 npm ci
-npm run lint
-npm test
-npm run redteam
 npm run build
-npm run install:voice   # optional: enables server-side Edge Read Aloud
-python -m pip install -r requirements.txt
-python -m py_compile scripts/*.py
-python scripts/quant.py
-python scripts/test_quant.py
-
-docker build -t signaldsk .
-docker run --rm -p 8080:8080 -e PORT=8080 signaldsk
+PORT=8080 npm run start
 ```
 
-Open `http://localhost:8080` and test `/api/health`, research, evidence, feed, Market Shock, translation and speech.
-
-## Environment
-
-- `LLM_API_KEY`: optional; blank selects deterministic safe mode.
-- `LLM_BASE_URL`, `LLM_MODEL`: optional OpenAI-compatible endpoint settings.
-- `UPSTOX_ACCESS_TOKEN`, `UPSTOX_INSTRUMENT_KEYS`: optional market-data configuration.
-
-Provide values through Cloud Run environment configuration or Secret Manager. Never bake API keys into Docker layers, frontend bundles or the repository.
-
-## Cloud Run caveats
-
-- Packaged `data/` is application data and must be included in the container image.
-- User-submitted feed items, active verified shocks, caches and runtime metrics are process-local. They are not durable after restart and are not shared across instances.
-- Do not enable multi-instance judge-session state assumptions without a shared persistent store. A durable database and a shared/distributed rate limiter are not implemented by this archive.
-- LLM and market-provider calls can be slow or fail. Set Cloud Run timeout/concurrency only after measuring provider latency under the actual deployment.
-- `msedge-tts` is an optional unofficial client integration. If it is not installed or fails, the browser speech fallback should remain available.
-- Google translation uses a public no-key web endpoint; it has no guaranteed availability or SLA. Provider calls transmit the requested text to a third party.
-
-## Verification status
-
-No Cloud Run URL, service, project credentials or deployment permission was provided. No deployment is claimed. The production Next build and container startup also remain unverified in this environment because `npm ci` failed to resolve `registry.npmjs.org` (`EAI_AGAIN`).
+This runbook is not evidence of an actual Cloud Run deployment. No deployment URL is claimed.

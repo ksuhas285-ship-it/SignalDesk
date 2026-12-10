@@ -1,9 +1,0 @@
-{
-  "generated_at": "2026-12-09T15:02:31.131941+00:00",
-  "snapshot_status": "committed-yahoo-ohlcv-fundamentals-and-rbi-archive-fixture",
-  "organizer_dataset_used": false,
-  "live_refresh": "Run python3 scripts/preprocess.py && python3 scripts/quant.py before live judging; /api/analyze also attempts live Yahoo Finance, NSE, and Google News RSS retrieval on demand.",
-  "historical_source": "Yahoo Finance OHLCV & fundamentals via yfinance; official RBI MPC archive fixture (2023-02-08)",
-  "cached_documents": 140,
-  "synthetic_adversarial_records_removed": true
-}

@@ -6,68 +6,26 @@
 @import "@fontsource/jetbrains-mono/400.css";
 
 :root {
-  color-scheme: dark;
-  --sd-bg: #090D16;
-  --sd-surface: #0F1623;
-  --sd-surface-raised: #162033;
-  --sd-border: rgba(148,163,184,.14);
-  --sd-border-strong: rgba(148,163,184,.24);
-  --sd-text: #E7EDF5;
-  --sd-muted: #91A0B3;
-  --sd-accent: #10B981;
-  --sd-positive: #10B981;
-  --sd-negative: #EF4444;
-  --sd-warning: #F59E0B;
-  --sd-radius: 14px;
-  --sd-shadow: 0 16px 42px rgba(0, 0, 0, .22);
+  --sd-bg: #0B0F14;
+  --sd-surface: #121923;
+  --sd-border: #1E293B;
+  --sd-text: #E8EDF3;
+  --sd-muted: #8A97A8;
+  --sd-accent: #3DDC97;
+  --sd-warn: #F5B544;
+  --sd-danger: #FF5C5C;
 }
-* { box-sizing: border-box; }
-html { background: var(--sd-bg); scroll-behavior: smooth; }
+
 body {
-  min-height: 100vh; margin: 0;
-  background: radial-gradient(ellipse at 82% -12%, rgba(16,185,129,.06), transparent 36rem),
-    radial-gradient(ellipse at 8% 18%, rgba(59,130,246,.04), transparent 40rem), var(--sd-bg);
-  color: var(--sd-text); font-family: "Manrope", system-ui, sans-serif;
-  font-variant-numeric: tabular-nums; letter-spacing: -.006em;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  background-color: var(--sd-bg);
+  color: var(--sd-text);
+  font-family: "Manrope", system-ui, sans-serif;
 }
-h1,h2,h3,h4 { font-family: "Space Grotesk", system-ui, sans-serif; }
-code,pre,.font-mono { font-family: "JetBrains Mono", monospace; }
-::selection { background: rgba(16,185,129,.22); color: #F1FFFC; }
-button,a,input,select,textarea { -webkit-tap-highlight-color: transparent; }
-button { transition: background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease; }
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 3px; box-shadow: 0 0 0 4px rgba(16,185,129,.12); }
-input,select,textarea { color-scheme: dark; border-radius: 9px; }
-textarea { line-height: 1.55; resize: vertical; }
-::placeholder { color: #718197 !important; opacity: 1; }
-main { isolation: isolate; }
-main > section,main > div > section { scroll-margin-top: 7rem; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-header { backdrop-filter: blur(18px); }
-main section[class*="rounded-xl"],main article[class*="rounded-xl"] { box-shadow: 0 8px 28px rgba(0,0,0,.12); }
-summary { list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "View details"; display: inline-block; margin-left: .55rem; color: var(--sd-accent); font-size: 10px; font-family: "JetBrains Mono", monospace; }
-details[open] > summary::after { content: "Hide details"; }
-@media (max-width: 640px) { main { padding-top: 1rem !important; } }
-@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
-/* Small-text contrast tokens: slate-500/600 defaults are too dim on obsidian panels for WCAG AA. */
-.text-slate-500 { color: #93A4B8 !important; }
-.text-slate-600 { color: #8799AE !important; }
+h1, h2, h3, h4 {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
 
-/* Keep quantitative readouts stable during streaming market updates. */
-.tabular-nums, [data-quantitative="true"] { font-variant-numeric: tabular-nums lining-nums; }
-
-@media (forced-colors: active) { button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline: 2px solid Highlight; } }
-
-
-/* Compact, non-colour-dependent playback activity indicator. */
-.sd-equalizer { display: inline-flex; height: 14px; align-items: center; gap: 2px; }
-.sd-equalizer i { display: block; width: 2px; height: 5px; border-radius: 2px; background: var(--sd-accent); animation: sd-eq 720ms ease-in-out infinite alternate; }
-.sd-equalizer i:nth-child(2) { animation-delay: 120ms; }
-.sd-equalizer i:nth-child(3) { animation-delay: 240ms; }
-.sd-equalizer i:nth-child(4) { animation-delay: 360ms; }
-@keyframes sd-eq { to { height: 14px; } }
-@media (prefers-reduced-motion: reduce) { .sd-equalizer i { animation: none; height: 8px; } }
+code, pre, .font-mono {
+  font-family: "JetBrains Mono", monospace;
+}

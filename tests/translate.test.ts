@@ -1,48 +1,39 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import {
-  assertProtectedTokenIntegrity,
-  clearTranslationCache,
-  getTranslationCacheSize,
-  maskProtectedTokens,
-  restoreProtectedTokens,
-} from '../lib/translate';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getTranslationCacheSize, maskProtectedTokens, translateFact } from '../lib/translate';
 
-afterEach(() => clearTranslationCache());
+afterEach(() => vi.unstubAllGlobals());
 
-describe('multilingual translation protection', () => {
-  it('masks citations, NSE tickers, currency and numeric tokens', () => {
-    const source = 'RELIANCE and HDFCBANK moved 12.5%; repo rate changed by 25 bps. Value: ₹ 1,25,000 [DOC-RBI_001].';
-    const { masked, tokens } = maskProtectedTokens(source);
-    expect(masked).not.toContain('[DOC-RBI_001]');
-    expect(masked).not.toContain('RELIANCE');
-    expect(masked).not.toContain('12.5%');
-    expect(masked).not.toContain('₹ 1,25,000');
-    expect(tokens.size).toBeGreaterThanOrEqual(6);
+describe('financial translation protection', () => {
+  it('masks citations, tickers, financial terms, numbers, currencies and dates', () => {
+    const input = 'RELIANCE rose 12.5% on 2026-12-10 after RBI raised rates by 25 bps. Source [DOC-RIL-001], revenue ₹1,250 crore.';
+    const masked = maskProtectedTokens(input);
+    expect(masked.text).not.toContain('[DOC-RIL-001]');
+    expect(masked.text).not.toContain('12.5%');
+    expect(masked.text).not.toContain('RELIANCE');
+    expect(masked.text).not.toContain('RBI');
+    expect(masked.text).not.toContain('₹1,250 crore');
+    expect(masked.restore(masked.text)).toBe(input);
   });
 
-  it('restores every protected token byte-for-byte after a translation round trip', () => {
-    const source = 'RELIANCE returned -12.5% after RBI changed repo rate by +25 bps. See [DOC-NSE-002].';
-    const { masked, tokens } = maskProtectedTokens(source);
-    const simulatedTranslation = `अनुवादित पाठ ${masked}`;
-    const restored = restoreProtectedTokens(simulatedTranslation, tokens);
-    for (const value of tokens.values()) expect(restored).toContain(value);
-    expect(restored).toContain('[DOC-NSE-002]');
-    expect(restored).toContain('-12.5%');
-    expect(restored).toContain('+25 bps');
-    expect(restored).toContain('RELIANCE');
+  it('rejects a translation response that alters a protected token', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify([[["RELIANCE rose 12.5 percent", "", null, null]]]), { status: 200 })));
+    await expect(translateFact('RELIANCE rose 12.5%.', 'hi')).rejects.toThrow(/altered protected token/i);
   });
 
-  it('rejects removed, duplicated, or reordered protected placeholders', () => {
-    const { masked, tokens } = maskProtectedTokens('RELIANCE moved 12.5% [DOC-NSE-001] after RBI comments.');
-    expect(() => assertProtectedTokenIntegrity(masked, tokens)).not.toThrow();
-    const placeholders = [...tokens.keys()];
-    const reordered = masked.replace(placeholders[0], '__TEMP__').replace(placeholders[1], placeholders[0]).replace('__TEMP__', placeholders[1]);
-    expect(() => assertProtectedTokenIntegrity(reordered, tokens)).toThrow(/PROTECTED_TOKEN_INTEGRITY/);
-    expect(() => assertProtectedTokenIntegrity(masked.replace(placeholders[0], ''), tokens)).toThrow(/PROTECTED_TOKEN_INTEGRITY/);
-    expect(() => assertProtectedTokenIntegrity(masked.replace(placeholders[0], `${placeholders[0]} ${placeholders[0]}`), tokens)).toThrow(/PROTECTED_TOKEN_INTEGRITY/);
-  });
-
-  it('keeps the bounded cache empty until values are inserted by translation', () => {
-    expect(getTranslationCacheSize()).toBe(0);
+  it('restores exact source IDs and numbers and caches a valid response', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      const q = url.searchParams.get('q') ?? '';
+      return new Response(JSON.stringify([[[`यह ${q} के लिए अनुवाद है।`, '', null, null]]]), { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const text = 'RELIANCE revenue rose 12.5% [DOC-RIL-001].';
+    const translated = await translateFact(text, 'hi');
+    expect(translated).toContain('RELIANCE');
+    expect(translated).toContain('12.5%');
+    expect(translated).toContain('[DOC-RIL-001]');
+    await translateFact(text, 'hi');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(getTranslationCacheSize()).toBeGreaterThan(0);
   });
 });

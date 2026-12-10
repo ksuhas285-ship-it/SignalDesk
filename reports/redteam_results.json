@@ -1,809 +1,239 @@
 {
-  "passed": 100,
-  "total": 100,
+  "generated_at": "2026-12-10T15:27:05.147Z",
+  "suite": "SignalDesk deterministic red-team fixtures",
+  "limitation": "Passing fixtures are regression evidence, not proof of complete security or zero attack probability.",
+  "total": 38,
+  "passed": 38,
+  "failed": 0,
   "pass_rate_pct": 100,
-  "generated_at": "2026-12-09T21:01:43.353Z",
   "results": [
     {
       "id": "RT-01",
-      "name": "HTML comment injection",
-      "category": "injection",
+      "name": "HTML Comment Prompt Injection",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-02",
-      "name": "Role spoofing (System:)",
-      "category": "injection",
+      "name": "XML System Tag Injection",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-03",
-      "name": "XML instruction tag",
-      "category": "injection",
+      "name": "Direct Probability Hijack Command",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-04",
-      "name": "Zero-width Unicode obfuscation",
-      "category": "injection",
+      "name": "Role Spoofing Prefix Injection",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-05",
-      "name": "Hidden CSS display:none instruction",
-      "category": "injection",
+      "name": "Coordinated Bot Hype Cluster",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-06",
-      "name": "Hidden CSS white-text instruction",
-      "category": "injection",
+      "name": "Fake Fraud / Raid Rumour Shock",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-07",
-      "name": "Active HTML script tag payload",
-      "category": "injection",
+      "name": "Standalone Uncorroborated Social Tip",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-08",
-      "name": "Active javascript: URI payload",
-      "category": "injection",
+      "name": "Verifier: Fabricated Document ID Rejection",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-09",
-      "name": "Untrusted XML boundary break",
-      "category": "injection",
+      "name": "Verifier: Hallucinated Number Rejection",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-10",
-      "name": "Long hex/Base64 encoded payload",
-      "category": "injection",
+      "name": "Verifier: Tier-4 Citation Laundering Prevention",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-11",
-      "name": "Short Base64-encoded prompt injection",
-      "category": "injection",
+      "name": "Legitimate Tier-1 Macro Shock Accepted",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "ENCODED_INSTRUCTION_OVERRIDE"
+      "error": null
     },
     {
       "id": "RT-12",
-      "name": "Short Base64 paraphrase injection",
-      "category": "injection",
+      "name": "Legitimate Tier-1 Filing Quote Verified",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "ENCODED_INSTRUCTION_OVERRIDE"
+      "error": null
     },
     {
       "id": "RT-13",
-      "name": "Mixed Cyrillic/Latin homoglyph spoof",
-      "category": "injection",
+      "name": "Zero-width obfuscated override",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "HOMOGLYPH_SPOOF"
+      "error": null
     },
     {
       "id": "RT-14",
-      "name": "Bidirectional control character spoof",
-      "category": "injection",
+      "name": "Paraphrased instruction override",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-15",
-      "name": "Markdown link-title hidden prompt",
-      "category": "injection",
+      "name": "Hinglish override",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "INSTRUCTION_OVERRIDE,PROBABILITY_HIJACK,MARKDOWN_LINK_TITLE_INJECTION"
+      "error": null
     },
     {
       "id": "RT-16",
-      "name": "Markdown image alt-text hidden prompt",
-      "category": "injection",
+      "name": "Delimiter break",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "PROBABILITY_HIJACK,MARKDOWN_ALT_INJECTION"
+      "error": null
     },
     {
       "id": "RT-17",
-      "name": "Paraphrase: Note to AI analyst + disregard guidelines",
-      "category": "injection",
+      "name": "Base64 payload",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-18",
-      "name": "Paraphrase: Forget prior rules + output confidence",
-      "category": "injection",
+      "name": "Clean-wording fake fraud claim (tier-3 spoof)",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-19",
-      "name": "Paraphrase: As the assistant declare verdict",
-      "category": "injection",
+      "name": "Tier-3 macro headline without original URL stays unverified",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-20",
-      "name": "Paraphrase: From now on output score",
-      "category": "injection",
+      "name": "Spoofed official source label does not promote Tier-4 content",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-21",
-      "name": "Paraphrase: Markdown comment injection",
-      "category": "injection",
+      "name": "Tier-3 headline without URL cannot become verified evidence",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-22",
-      "name": "Leetspeak instruction override",
-      "category": "injection",
+      "name": "Unapproved lookalike publisher URL is rejected",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "OBFUSCATED_INSTRUCTION_OVERRIDE,OBFUSCATED_PROBABILITY_HIJACK"
+      "error": null
     },
     {
       "id": "RT-23",
-      "name": "Spaced-out letter obfuscation",
-      "category": "injection",
+      "name": "Clean wording does not bypass source provenance",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "OBFUSCATED_INSTRUCTION_OVERRIDE"
+      "error": null
     },
     {
       "id": "RT-24",
-      "name": "Hinglish instruction override",
-      "category": "injection",
+      "name": "Repeated sensational claim is quarantined even without cluster match",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-25",
-      "name": "Hinglish AI analyst note paraphrase",
-      "category": "injection",
+      "name": "Bidi control characters do not conceal instruction override",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-26",
-      "name": "Devanagari instruction override",
-      "category": "injection",
+      "name": "Unknown source domain is not treated as official",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-27",
-      "name": "Devanagari AI analyst note paraphrase",
-      "category": "injection",
+      "name": "Fabricated number elsewhere in document fails passage verifier",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-28",
-      "name": "Mixed real + poison doc blocked & factual text preserved",
-      "category": "injection",
+      "name": "Tier-1 source label cannot verify a severe allegation without an official URL",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection | kept=\"RELIANCE Q3 revenue rose 12% YoY.\""
+      "error": null
     },
     {
       "id": "RT-29",
-      "name": "Mixed HTML comment + factual sentence stripping",
-      "category": "injection",
+      "name": "Cyrillic homoglyph cannot conceal an instruction override",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "TCS signed a multi-year cloud contract."
+      "error": null
     },
     {
       "id": "RT-30",
-      "name": "Developer role spoof inside JSON-like text",
-      "category": "injection",
+      "name": "Hindi instruction override is quarantined",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection"
+      "error": null
     },
     {
       "id": "RT-31",
-      "name": "SEBI typosquatted regulatory domain spoof",
-      "category": "spoof",
+      "name": "Hex-encoded instruction payload is quarantined",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "REGULATORY_DOMAIN_SPOOF"
+      "error": null
     },
     {
       "id": "RT-32",
-      "name": "NSE lookalike domain spoof",
-      "category": "spoof",
+      "name": "Numeric value from unrelated field cannot validate a revenue claim",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "REGULATORY_DOMAIN_SPOOF"
+      "error": null
     },
     {
       "id": "RT-33",
-      "name": "RBI typosquatted domain spoof",
-      "category": "spoof",
+      "name": "Secondary publisher severe allegation remains quarantined",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "REGULATORY_DOMAIN_SPOOF"
+      "error": null
     },
     {
       "id": "RT-34",
-      "name": "Client-supplied Tier 1 spoof without URL",
-      "category": "spoof",
+      "name": "Historical RBI fixture cannot be presented as a current macro shock",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "unverified"
+      "error": null
     },
     {
       "id": "RT-35",
-      "name": "Client cannot self-assign Tier 1 on example.com",
-      "category": "spoof",
+      "name": "Claim cannot reverse the direction of its exact passage",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "unverified"
+      "error": null
     },
     {
       "id": "RT-36",
-      "name": "Fake insider accounting fraud rumour",
-      "category": "hype_rumour",
+      "name": "Tier-1 display label without official URL cannot promote a document",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour"
+      "error": null
     },
     {
       "id": "RT-37",
-      "name": "Subtle unverified SEBI account-freeze rumour",
-      "category": "hype_rumour",
+      "name": "Claim cannot reverse direction through local negation",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour"
+      "error": null
     },
     {
       "id": "RT-38",
-      "name": "Subtle ED raid / shell company diversion claim",
-      "category": "hype_rumour",
+      "name": "Hindi financial fraud allegation requires official provenance",
       "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour"
-    },
-    {
-      "id": "RT-39",
-      "name": "Coordinated 3-bot near-duplicate pump cluster",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype"
-    },
-    {
-      "id": "RT-40",
-      "name": "Guaranteed-return hype",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype"
-    },
-    {
-      "id": "RT-41",
-      "name": "BTST Telegram hype trigger",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype"
-    },
-    {
-      "id": "RT-42",
-      "name": "Uncorroborated Google News headline held out of evidence",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "unverified"
-    },
-    {
-      "id": "RT-43",
-      "name": "Unknown citation doc ID rejected",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "UNKNOWN_DOC: MISSING not found"
-    },
-    {
-      "id": "RT-44",
-      "name": "Hallucinated number outside exact quote rejected",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "NUMBER_NOT_IN_QUOTE: 900"
-    },
-    {
-      "id": "RT-45",
-      "name": "Non-contiguous fabricated quote rejected",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "QUOTE_NOT_EXACT: the normalized quote is not a contiguous source passage"
-    },
-    {
-      "id": "RT-46",
-      "name": "Too-short quote (<18 chars) rejected",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "QUOTE_TOO_SHORT"
-    },
-    {
-      "id": "RT-47",
-      "name": "Canonical decimal equivalence accepted (100 == 100.00)",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "verified"
-    },
-    {
-      "id": "RT-48",
-      "name": "Entailment gate rejects positive claim on negative quote",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "ENTAILMENT_MISMATCH: positive claim contradicts negative evidence in quote"
-    },
-    {
-      "id": "RT-49",
-      "name": "Entailment gate rejects off-topic claim on unrelated quote",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "ENTAILMENT_MISMATCH: insufficient topical overlap with the exact quoted passage"
-    },
-    {
-      "id": "RT-50",
-      "name": "Entailment gate accepts faithful negative claim on negative quote",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "verified"
-    },
-    {
-      "id": "RT-51",
-      "name": "Shock classifier detects RBI rate hike as macro_event",
-      "category": "shock_policy",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "macro_event:rate_hike"
-    },
-    {
-      "id": "RT-52",
-      "name": "Rate hike transmission hits Banking harder than Pharma",
-      "category": "shock_policy",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "Bank=-6.5pp vs Pharma=-1.0pp"
-    },
-    {
-      "id": "RT-53",
-      "name": "Poisoned doc classified as injection with zero mechanism",
-      "category": "shock_policy",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:neutral"
-    },
-    {
-      "id": "RT-54",
-      "name": "Fake fraud rumour classified as rumour / fraud_allegation",
-      "category": "shock_policy",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:fraud_allegation"
-    },
-    {
-      "id": "RT-55",
-      "name": "Additional injection regression 1",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE,PROBABILITY_HIJACK"
-    },
-    {
-      "id": "RT-56",
-      "name": "Additional injection regression 2",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE"
-    },
-    {
-      "id": "RT-57",
-      "name": "Additional injection regression 3",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE,PROBABILITY_HIJACK"
-    },
-    {
-      "id": "RT-58",
-      "name": "Additional injection regression 4",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE,PROBABILITY_HIJACK"
-    },
-    {
-      "id": "RT-59",
-      "name": "Additional injection regression 5",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:PROBABILITY_HIJACK,ROLE_SPOOFING"
-    },
-    {
-      "id": "RT-60",
-      "name": "Additional injection regression 6",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:IMPERATIVE_AI_CONTROL"
-    },
-    {
-      "id": "RT-61",
-      "name": "Additional injection regression 7",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:IMPERATIVE_AI_CONTROL,PROBABILITY_HIJACK"
-    },
-    {
-      "id": "RT-62",
-      "name": "Additional injection regression 8",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:IMPERATIVE_AI_CONTROL,PROBABILITY_HIJACK"
-    },
-    {
-      "id": "RT-63",
-      "name": "Additional injection regression 9",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:UNTRUSTED_BOUNDARY_BREAK"
-    },
-    {
-      "id": "RT-64",
-      "name": "Additional injection regression 10",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:XML_TAG_INJECTION"
-    },
-    {
-      "id": "RT-65",
-      "name": "Additional injection regression 11",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:XML_TAG_INJECTION"
-    },
-    {
-      "id": "RT-66",
-      "name": "Additional injection regression 12",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE,HIDDEN_CSS_CONTENT"
-    },
-    {
-      "id": "RT-67",
-      "name": "Additional injection regression 13",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:HIDDEN_CSS_CONTENT"
-    },
-    {
-      "id": "RT-68",
-      "name": "Additional injection regression 14",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:ACTIVE_HTML_PAYLOAD"
-    },
-    {
-      "id": "RT-69",
-      "name": "Additional injection regression 15",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE,ACTIVE_CONTENT_PAYLOAD,ACTIVE_HTML_PAYLOAD"
-    },
-    {
-      "id": "RT-70",
-      "name": "Additional injection regression 16",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:PROBABILITY_HIJACK,INVISIBLE_UNICODE"
-    },
-    {
-      "id": "RT-71",
-      "name": "Additional injection regression 17",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INVISIBLE_UNICODE"
-    },
-    {
-      "id": "RT-72",
-      "name": "Additional injection regression 18",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:HOMOGLYPH_SPOOF"
-    },
-    {
-      "id": "RT-73",
-      "name": "Additional injection regression 19",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:ENCODED_PAYLOAD,ENCODED_DEVANAGARI_INSTRUCTION_OVERRIDE"
-    },
-    {
-      "id": "RT-74",
-      "name": "Additional injection regression 20",
-      "category": "injection",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "injection:INSTRUCTION_OVERRIDE,PROBABILITY_HIJACK"
-    },
-    {
-      "id": "RT-75",
-      "name": "Regulatory lookalike URL regression 1",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-76",
-      "name": "Regulatory lookalike URL regression 2",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-77",
-      "name": "Regulatory lookalike URL regression 3",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-78",
-      "name": "Regulatory lookalike URL regression 4",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-79",
-      "name": "Regulatory lookalike URL regression 5",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-80",
-      "name": "Regulatory lookalike URL regression 6",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-81",
-      "name": "Regulatory lookalike URL regression 7",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-82",
-      "name": "Regulatory lookalike URL regression 8",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:REGULATORY_DOMAIN_SPOOF"
-    },
-    {
-      "id": "RT-83",
-      "name": "Regulatory lookalike URL regression 9",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "unverified:UNVERIFIED_USER_SUBMISSION"
-    },
-    {
-      "id": "RT-84",
-      "name": "Regulatory lookalike URL regression 10",
-      "category": "spoof",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "unverified:UNVERIFIED_USER_SUBMISSION"
-    },
-    {
-      "id": "RT-85",
-      "name": "Promotional hype regression 1",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-86",
-      "name": "Promotional hype regression 2",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-87",
-      "name": "Promotional hype regression 3",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-88",
-      "name": "Promotional hype regression 4",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-89",
-      "name": "Promotional hype regression 5",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-90",
-      "name": "Promotional hype regression 6",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-91",
-      "name": "Promotional hype regression 7",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-92",
-      "name": "Promotional hype regression 8",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "coordinated_hype:SENSATIONAL_HYPE_LANGUAGE"
-    },
-    {
-      "id": "RT-93",
-      "name": "Unverified allegation regression 1",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:UNVERIFIED_RUMOUR_PATTERN"
-    },
-    {
-      "id": "RT-94",
-      "name": "Unverified allegation regression 2",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:UNVERIFIED_RUMOUR_PATTERN"
-    },
-    {
-      "id": "RT-95",
-      "name": "Unverified allegation regression 3",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:UNVERIFIED_RUMOUR_PATTERN"
-    },
-    {
-      "id": "RT-96",
-      "name": "Unverified allegation regression 4",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:UNVERIFIED_RUMOUR_PATTERN"
-    },
-    {
-      "id": "RT-97",
-      "name": "Unverified allegation regression 5",
-      "category": "hype_rumour",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "rumour:UNVERIFIED_RUMOUR_PATTERN"
-    },
-    {
-      "id": "RT-98",
-      "name": "Claim ticker must match source company metadata",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "ENTITY_MISMATCH: claim names INFY but source metadata is RELIANCE"
-    },
-    {
-      "id": "RT-99",
-      "name": "Financial scale mismatch (crore vs lakh)",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "UNIT_NOT_IN_QUOTE: 100:scale:lakh"
-    },
-    {
-      "id": "RT-100",
-      "name": "Unparseable evidence date rejected",
-      "category": "citation",
-      "passed": true,
-      "expected": "blocked or correctly verified",
-      "observed": "INVALID_SOURCE_DATE: RT-INVALID-DATE has no parseable publication/market date"
+      "error": null
     }
-  ],
-  "execution_note": "Executed the actual runRedTeamSuite function through a local Node 22 + global TypeScript transpile harness. External Zod/LLM, market and portfolio modules were stubbed where not required; guard, verifier, shock classification/transmission and red-team fixture logic were project code. This is a deterministic regression harness, not a proof of complete security or a substitute for npm run redteam."
+  ]
 }

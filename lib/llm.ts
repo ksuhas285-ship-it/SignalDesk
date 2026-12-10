@@ -1,108 +1,116 @@
-import { recordLLMCall } from './metrics';
-
 export interface ChatMessage {
   role: 'system' | 'user';
   content: string;
 }
 
-export interface LLMCallResult<T> {
-  data: T;
-  mode: 'live' | 'safe';
-  tokensIn: number;
-  tokensOut: number;
-  latencyMs: number;
+export const DEFAULT_LLM_MODEL = 'openai/gpt-oss-120b';
+
+export interface LlmRuntimeStatus {
+  configured: boolean;
+  model: string;
+  live_verified: boolean;
+  last_live_success_at: string | null;
+  last_live_error: string | null;
+  mode: 'live_verified' | 'configured_unverified' | 'safe';
+}
+
+let lastLiveSuccessAt: string | null = null;
+let lastLiveError: string | null = null;
+
+export function getEffectiveLlmModel(): string {
+  const configured = process.env.LLM_MODEL?.trim();
+  return configured && configured.length > 0 ? configured : DEFAULT_LLM_MODEL;
+}
+
+export function getLlmRuntimeStatus(): LlmRuntimeStatus {
+  const configured = Boolean(process.env.LLM_API_KEY?.trim());
+  const liveVerified = configured && lastLiveSuccessAt !== null && lastLiveError === null;
+  const mode: LlmRuntimeStatus['mode'] = !configured
+    ? 'safe'
+    : liveVerified
+    ? 'live_verified'
+    : 'configured_unverified';
+  return {
+    configured,
+    model: getEffectiveLlmModel(),
+    live_verified: liveVerified,
+    last_live_success_at: lastLiveSuccessAt,
+    last_live_error: lastLiveError,
+    mode,
+  };
+}
+
+export function resetLlmRuntimeStatusForTests(): void {
+  lastLiveSuccessAt = null;
+  lastLiveError = null;
 }
 
 export async function callStructuredLLM<T>(
   messages: ChatMessage[],
   fallbackFn: () => T
-): Promise<LLMCallResult<T>> {
+): Promise<{ data: T; mode: 'live' | 'safe' }> {
   const apiKey = process.env.LLM_API_KEY?.trim();
-  const baseUrl = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
-  const model = process.env.LLM_MODEL || 'llama-3.3-70b-versatile';
-  if (!apiKey) {
-    recordLLMCall({ mode: 'safe', latencyMs: 0, model, baseUrl });
-    return { data: fallbackFn(), mode: 'safe', tokensIn: 0, tokensOut: 0, latencyMs: 0 };
-  }
+  if (!apiKey) return { data: fallbackFn(), mode: 'safe' };
 
-  let parsedData: T | undefined;
-  let hasParsedData = false;
-  let totalLatencyMs = 0;
-  let tokensIn = 0;
-  let tokensOut = 0;
-  let httpError = false;
-  let parseError = false;
+  const baseUrl = (process.env.LLM_BASE_URL?.trim() || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
+  const model = getEffectiveLlmModel();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14_000);
 
-  for (let attempt = 0; attempt < 2 && !hasParsedData; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    const started = Date.now();
-    let retry = false;
-    let retryDelayMs = 250;
-    try {
-      const response = await fetch(`${baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model,
-          temperature: 0.15,
-          response_format: { type: 'json_object' },
-          messages,
-        }),
-        signal: controller.signal,
-        cache: 'no-store',
-      });
+  try {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.15,
+        response_format: { type: 'json_object' },
+        messages,
+      }),
+      signal: controller.signal,
+      cache: 'no-store',
+    });
 
-      if (response.status === 429 && attempt === 0) {
-        httpError = true;
-        const retryAfter = response.headers.get('retry-after');
-        const retryAfterSeconds = retryAfter ? Number(retryAfter) : Number.NaN;
-        const retryAfterDateMs = retryAfter ? Date.parse(retryAfter) : Number.NaN;
-        const requestedDelayMs = Number.isFinite(retryAfterSeconds)
-          ? retryAfterSeconds * 1000
-          : Number.isFinite(retryAfterDateMs)
-          ? retryAfterDateMs - Date.now()
-          : 500;
-        // Do not retry earlier than the provider requested. If its requested
-        // wait exceeds our bounded latency budget, fall back safely instead.
-        retry = requestedDelayMs <= 2500;
-        if (retry) retryDelayMs = Math.max(250, requestedDelayMs);
-        await response.text().catch(() => '');
-      } else if (!response.ok) {
-        httpError = true;
-      } else {
-        const payload = (await response.json()) as {
-          choices?: { message?: { content?: string } }[];
-          usage?: { prompt_tokens?: number; completion_tokens?: number };
-        };
-        tokensIn += Number(payload.usage?.prompt_tokens ?? 0);
-        tokensOut += Number(payload.usage?.completion_tokens ?? 0);
-        const content = payload.choices?.[0]?.message?.content;
-        if (!content) {
-          parseError = true;
-        } else {
-          try {
-            parsedData = JSON.parse(content) as T;
-            hasParsedData = true;
-          } catch {
-            parseError = true;
-          }
-        }
-      }
-    } catch {
-      httpError = true;
-      retry = attempt === 0;
-    } finally {
-      clearTimeout(timer);
-      totalLatencyMs += Date.now() - started;
+    if (!response.ok) {
+      lastLiveError = `http_${response.status}`;
+      return { data: fallbackFn(), mode: 'safe' };
     }
-    if (!retry) break;
-    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    const payload: unknown = await response.json();
+    if (!payload || typeof payload !== 'object') {
+      lastLiveError = 'invalid_provider_envelope';
+      return { data: fallbackFn(), mode: 'safe' };
+    }
+    const choices = (payload as { choices?: Array<{ message?: { content?: unknown } }> }).choices;
+    const rawContent = choices?.[0]?.message?.content;
+    if (typeof rawContent !== 'string' || rawContent.length === 0 || rawContent.length > 100_000) {
+      lastLiveError = 'empty_or_oversized_content';
+      return { data: fallbackFn(), mode: 'safe' };
+    }
+    try {
+      const parsed: unknown = JSON.parse(rawContent);
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        Array.isArray(parsed) ||
+        Object.getPrototypeOf(parsed) !== Object.prototype
+      ) {
+        lastLiveError = 'non_plain_object_json';
+        return { data: fallbackFn(), mode: 'safe' };
+      }
+      lastLiveSuccessAt = new Date().toISOString();
+      lastLiveError = null;
+      return { data: parsed as T, mode: 'live' };
+    } catch {
+      lastLiveError = 'malformed_json';
+      return { data: fallbackFn(), mode: 'safe' };
+    }
+  } catch {
+    lastLiveError = 'timeout_or_network_error';
+    return { data: fallbackFn(), mode: 'safe' };
+  } finally {
+    clearTimeout(timer);
   }
-
-  const mode = hasParsedData ? 'live' : 'safe';
-  recordLLMCall({ mode, latencyMs: totalLatencyMs, tokensIn, tokensOut, httpError, parseError, model, baseUrl });
-  return hasParsedData
-    ? { data: parsedData as T, mode: 'live', tokensIn, tokensOut, latencyMs: totalLatencyMs }
-    : { data: fallbackFn(), mode: 'safe', tokensIn, tokensOut, latencyMs: totalLatencyMs };
 }

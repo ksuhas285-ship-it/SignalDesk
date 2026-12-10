@@ -1,43 +1,32 @@
-# Multilingual translation and voice
-
-## Languages
-
-| Code | Language | Script / voice locale |
-|---|---|---|
-| `en` | Indian English | `en-IN` |
-| `hi` | Hindi | Devanagari / `hi-IN` |
-| `kn` | Kannada | Kannada / `kn-IN` |
-| `mr` | Marathi | Devanagari / `mr-IN` |
+# Multilingual briefing and speech
 
 ## Translation
 
-`POST /api/translate` accepts either `{ language, text }` or `{ language, segments }`.
-The implementation calls Google's public unauthenticated `translate.googleapis.com` endpoint. No API key is required and there is no direct API charge at the time this application was built; this is not a contractual free-tier promise or service-level agreement. Provider throttling or endpoint changes are possible.
+`POST /api/translate` accepts a `language` (`en`, `hi`, `kn`, `mr`) and up to 20 text segments. It uses the public Google Translate `gtx` endpoint without an API key, a bounded 500-entry in-memory LRU cache, an 8-second request timeout and one retry. The endpoint is a public, undocumented integration: it has no contractual free-tier, uptime or compatibility guarantee. The application reports provider failures and retains the original English briefing.
 
-The translation layer masks `[DOC-*]` citations, supported NSE tickers, numerical/currency/percentage/basis-point tokens and selected market vocabulary. Before restoring the original strings, it rejects a translation if protected placeholders are missing, duplicated, or reordered. Requests have bounded size, bounded segment count, timeouts, one retry and a 500-entry process-local LRU cache.
+Before translation, a deterministic masker protects document IDs/citations, the supported NSE tickers, market terms, dates, currency values, percentages, units and standalone ASCII numbers. A response that loses or changes a protected placeholder is rejected instead of being displayed as a verified translation. Translation is language assistance, not a substitute for reading the original source passage.
 
-Text submitted for translation is sent to Google's service. Do not submit confidential personal, account, or non-public research information.
+## Indian neural voice
 
-## Neural voice
+The Studio offers English (India), Hindi, Kannada and Marathi voice mapping, with female/male choices and 0.9x/1.0x/1.15x speed. The server strips markdown, citations and URLs, expands common financial shorthand, chunks text into at most 450-character pieces, and applies request/chunk/audio size limits.
 
-`POST /api/tts` accepts `{ text, language, gender, speed }` and returns `audio/mpeg`.
-The server dynamically loads `msedge-tts` and requests these Microsoft Edge Read Aloud voices:
-
-| Language | Female | Male |
-|---|---|---|
-| Indian English | `en-IN-NeerjaNeural` | `en-IN-PrabhatNeural` |
-| Hindi | `hi-IN-SwaraNeural` | `hi-IN-MadhurNeural` |
-| Kannada | `kn-IN-SapnaNeural` | `kn-IN-GaganNeural` |
-| Marathi | `mr-IN-AarohiNeural` | `mr-IN-ManoharNeural` |
-
-The integration is keyless and currently incurs no direct API usage charge, but it is an unofficial Edge Read Aloud integration rather than a self-hosted model or guaranteed Microsoft service. Provider changes, throttling, or outages can interrupt synthesis. The application also supports browser `speechSynthesis` as a fallback; the actual voice available in the browser/device can differ from the requested Microsoft voice and may not include all locales or genders.
-
-The optional package is installed explicitly in CI and the Docker image, keeping it server-side and external to the Next.js browser bundle:
+The optional `msedge-tts@2.1.1` package is installed with:
 
 ```bash
 npm run install:voice
 ```
 
-Speech preprocessing strips Markdown, HTML-like tags, raw URLs and citation labels, expands common market abbreviations without splitting decimal values, and splits the text into chunks of at most 450 characters. Each request is bounded by input size, per-process rate limiting, output size and a total synthesis deadline.
+The script pins the package version and uses `--ignore-scripts` because the upstream package's `preinstall` script enforces pnpm. The application uses the package's published server-side MsEdgeTTS interface and 24 kHz mono MP3 output. This is an unofficial client for Microsoft Edge Read Aloud, not a Microsoft-supported API or Azure SLA. Availability, voice catalog, access and rate limits can change without notice. The application falls back to browser `speechSynthesis` when the server package or provider is unavailable.
 
-Speech text is transmitted to the external voice provider. Do not submit confidential personal, account, or non-public research information.
+Do not send confidential account data or private client material to third-party translation or speech endpoints. SignalDesk briefings use public-market research data only. Browser audio cache is memory-only and bounded to 12 entries / 20 MB.
+
+## Voice mapping
+
+| Language | Female | Male |
+|---|---|---|
+| English (India) | `en-IN-NeerjaNeural` | `en-IN-PrabhatNeural` |
+| Hindi | `hi-IN-SwaraNeural` | `hi-IN-MadhurNeural` |
+| Kannada | `kn-IN-SapnaNeural` | `kn-IN-GaganNeural` |
+| Marathi | `mr-IN-AarohiNeural` | `mr-IN-ManoharNeural` |
+
+Voice synthesis was not live-tested in this offline environment. Mapping and speech preprocessing are covered by unit/smoke tests; actual voice availability must be checked in the deployment region.

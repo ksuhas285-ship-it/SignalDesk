@@ -1,4 +1,5 @@
-yfinance>=0.2.65
-pandas>=2.2.0
-numpy>=1.26.0
-scikit-learn>=1.5.0
+# Reproducible local quantitative-validation environment.
+# Versions match the environment used for the included validation run.
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0

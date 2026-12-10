@@ -1,34 +1,23 @@
-# SignalDesk Data Sources and Provenance
+# Data Sources and Provenance
 
-## Committed historical snapshot
+| Data | Provider / Source | Classification & Trust Tier | Limitations |
+| :--- | :--- | :--- | :--- |
+| NSE ticker price & volume summaries | Yahoo Finance (`yfinance`, `.NS` symbols) & `/api/market/live` chart snapshot route | `type: "market_snapshot"`, `trust_tier: 2` (**never** `filing`) | Third-party unofficial vendor snapshot; may be delayed or revised; not exchange-direct tick data. Live route labels `recent_vendor_snapshot`, `delayed_or_stale_vendor_snapshot`, or `cached_fallback`. |
+| NIFTY 50 benchmark history | Yahoo Finance (`^NSEI`) | `type: "macro"`, `trust_tier: 2` | Third-party snapshot used for relative-return targets and historical risk; not exchange-direct. |
+| Fundamentals & quarterly statements | Yahoo Finance provider snapshots | `type: "result"`, `trust_tier: 2` | Vendor financial summaries; not audited exchange PDF filings. |
+| Financial news headlines | Google News India RSS & allowlisted secondary publishers | `type: "news"`, `trust_tier: 3` | Cached RSS headlines without an original publisher URL are not admitted as standalone factual evidence. |
+| Social / rumour records | Synthetic social fixtures & `RELIANCE-N-003` (`Facebook`) | `type: "social"`, `trust_tier: 4` | Permanently untrusted/quarantined; `0.00pp` probability impact; never admitted to LLM context. |
+| Official primary-source verification | Allowlisted `rbi.org.in`, `sebi.gov.in`, `nseindia.com`, `bseindia.com`, `mca.gov.in`, and issuer-bound corporate IR domains (`lib/source-registry.ts`) | `trust_tier: 1` (server-derived only after live HTTPS fetch) | Verified live against `https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64174` (`tier: 1`, `publishedDate: "2026-12-10"`). Requires HTTPS, valid redirect hops, public-IP DNS check, UTC publication date, exact passage offsets, and issuer/RBI match. |
 
-`data/prices.json` contains 19 NSE equity histories plus the NIFTY 50 benchmark. All series cover approximately 2024-12-09 through 2026-12-09 (individual series have 495–496 bars). The source is Yahoo Finance chart/history data collected through `yfinance` for OHLCV and Yahoo chart endpoints for live/delayed snapshots. Yahoo Finance is unofficial secondary market data, may be delayed or revised, and is not an official exchange filing feed.
+## Packaged Corpus Inventory (`data/docs.jsonl`, 144 records)
 
-`data/docs.jsonl` contains 140 records:
+- **19** Yahoo Finance price/volume summaries (`*-F-001`) classified as `type: "market_snapshot"`, `trust_tier: 2` (**0** Yahoo Finance records classified as `filing`).
+- **39** Yahoo Finance fundamentals/quarterly summaries classified as `type: "result"`, `trust_tier: 2`.
+- **1** NIFTY 50 macro snapshot (`MACRO-001`) classified as `type: "macro"`, `trust_tier: 2`.
+- **79** Google News / secondary news records (`type: "news"`, `trust_tier: 3`).
+- **6** social/rumour fixtures (`type: "social"`, `trust_tier: 4`), including `RELIANCE-N-003` (`Facebook`).
 
-| Type / provider | Count | Provenance note |
-|---|---:|---|
-| Cached RSS headlines | 80 | Original article URLs are absent in this uploaded snapshot; headline text is context-only and cannot prove the original article. |
-| Yahoo Finance fundamentals | 39 | Secondary-provider summaries; these are not official company filings. |
-| Yahoo Finance price summaries | 19 | Secondary-provider price/volume summaries. |
-| RBI archive fixture | 1 of 2 macro records | Official historical RBI MPC statement dated 2023-02-08. |
-| Additional Yahoo Finance macro snapshot | 1 | Secondary benchmark/context data. |
+## Reproducibility
 
-## Live/best-effort sources
-
-- Yahoo Finance chart endpoint: delayed/intraday or historical price data; source mode and retrieval time are surfaced in the application.
-- NSE corporate announcements endpoint: best-effort server-side retrieval. Only a specific HTTPS NSE-hosted attachment may be considered filing evidence; generic quote pages are not filing proof.
-- Google News India RSS: headline discovery/corroboration context. Headline overlap alone never commits a forecast change; the original publisher article must be inspected for true source verification.
-- Upstox Market Data API: optional when the operator supplies an access token and valid instrument mapping. Provider display terms apply; do not use outside the provider's licence or personal-use permissions.
-- RBI / SEBI / NSE / BSE / PIB official web domains: used for official primary-source content checks. A hostname alone is not sufficient; fetched content and supported claims must match.
-
-## Official fixture
-
-The offline RBI fixture is the official Monetary Policy Statement dated 2023-02-08 and states a 25 basis-point policy repo rate increase to 6.50%. It is a historical archive fixture for deterministic tests, not a representation of a current event.
-
-## Third-party language services
-
-- Translation: unauthenticated public Google Translate endpoint. Text submitted for translation is sent to Google. No API key is used, but endpoint availability and access are not guaranteed.
-- Speech: optional `msedge-tts` client for Microsoft Edge Read Aloud neural voices. Text submitted for speech is sent to the upstream speech service. It is unofficial and can change or become unavailable. Browser `speechSynthesis` fallback is local to the user's browser/device.
-
-Never send confidential, personally identifying, brokerage or account information to these third-party services.
+- `python3 scripts/preprocess.py` refreshes snapshots using `yfinance` and Google News RSS (requires network and `requirements-data.txt`).
+- `PYTHONPATH=scripts python3 -m unittest scripts/test_quant.py -v` validates the purged chronological holdout and expanding walk-forward fold splits (`4/4` passing).

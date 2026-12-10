@@ -1,70 +1,38 @@
-# SignalDesk Security Audit — 10 December 2026
+# SignalDesk v2 security audit
 
-## Scope inspected
+## Security boundaries implemented
 
-- `lib/guard.ts`
-- `lib/verify.ts`
-- `lib/redteam.ts`
-- `lib/shock.ts`
-- `lib/agents.ts`
-- `lib/llm.ts`
-- Feed, analysis, portfolio and evidence API routes
-- Deterministic test fixtures and shock verification paths
+- Client-submitted feed items are reconstructed server-side as Tier 4/social. `source`, `type` and `trust_tier` are not accepted from client payloads.
+- Promotion is possible only after server-side retrieval from an approved HTTPS host, redirect validation, bounded response fetch, supported content type, publication date extraction, exact contiguous quote matching and issuer/event context validation.
+- A source display label or client tier cannot establish official provenance.
+- Severe financial allegations require a verified official primary-source URL and exact quote support; Tier-3 secondary news is not sufficient to assert an allegation as fact.
+- Prompt injection screening covers direct instructions, role spoofing, delimiter breaks, hidden HTML/markup, Unicode controls/homoglyphs, Hinglish/Hindi examples and encoded payload patterns.
+- The optional LLM quarantine layer is not the approval authority; deterministic guard/provenance/verification gates remain decisive.
+- Claims require exact quote passage, source provenance, entity/date/numeric/unit/field/polarity checks.
+- The final probability is computed outside the LLM from unique verified evidence and bounded deterministic adjustments.
+- Analyze/feed requests have byte limits and best-effort per-process rate limits. User-Agent is not part of rate-limit identity.
+- Rejected feed payloads do not trigger live model calls.
 
-## Changes in this upgrade
+## Test evidence
 
-### Provenance and source trust
+The project `scripts/redteam.ts` contains 38 deterministic test cases. The source was executed using global TypeScript transpilation with MiniSearch stubbed only for corpus bootstrap because npm dependencies could not be installed in this environment. Result: **38/38 passed**. The separate core smoke harness returned **26/26 passed**, including quote/numeric mismatch, provenance, date, shock and rate/body-limit cases.
 
-- Provider trust is computed server-side from HTTPS, an exact allow-listed host, absence of embedded URL credentials and absence of a non-standard port.
-- Official regulatory host exceptions require an exact canonical host (optionally `www.`), not arbitrary subdomains such as `evil.sebi.gov.in`.
-- A client-supplied `trust_tier` does not establish trust. User-submitted feed records begin as unverified and cannot self-promote into Tier 1.
-- The offline RBI fixture requires the exact canonical RBI archive URL and the complete normalized source passage. Keyword overlap alone cannot promote it.
-- Live primary-source retrieval validates each bounded redirect hop against approved HTTPS hosts, restricts content type and caps response size.
+These fixture results are not proof of zero vulnerabilities and do not replace external penetration testing or a fully installed production build.
 
-### Claim/evidence verification
+## Market snapshot endpoint
 
-- Claim quotes must be exact contiguous passages after conservative Unicode/text normalization.
-- Numerical values must occur in the quote; explicit INR/USD, percent, bps, crore/lakh/million/billion markers must match.
-- Source dates must parse and cannot be materially in the future.
-- Current-state assertions are subject to document-type freshness limits.
-- Ticker/name mismatch and conservative topical/polarity mismatches are rejected.
-- The Judge receives verified claim structures rather than the raw untrusted source text as evidence.
+`GET /api/market/live` accepts only an explicit allowlist of supported NSE symbols, uses a fixed Yahoo Finance chart hostname, limits upstream response bodies to 1 MB, applies a timeout, and never presents the result as tick-level streaming. Unavailable vendors may fall back to packaged daily history only with `cached_fallback` status. The route is per-process rate limited. Parser smoke checks passed 5/5; live Yahoo calls were not performed here.
 
-### Injection and Market Shock controls
+## Residual risks
 
-- Injection scanning covers HTML/Markdown hiding, role spoofing, prompt override, probability hijacking, Unicode controls, mixed-script confusables, leetspeak/spaced-letter obfuscation, Base64-like payloads and Hinglish/Devanagari phrases.
-- LLM quarantine input is JSON-encoded. The LLM quarantine judge can only escalate a deterministic verdict; it cannot overrule or relax a deterministic block.
-- Sensational certainty/hype is blocked before an official provider label can promote the content.
-- Secondary RSS headline overlap is context-only; it cannot promote a shock or move the committed forecast.
-- Fraud allegations remain conditional/quarantined unless a verified Tier-1 primary source supports them.
-- Injection scenarios have no committed forecast impact.
-- Feed request payloads are size-limited, including streamed bodies without a reliable Content-Length. Feed verification occurs before an expensive company re-analysis.
+1. Rate limiting and runtime document state are process-local, best-effort and not shared between serverless instances. Add a shared store before claiming global rate limiting or durable feed state.
+2. DNS rebinding resistance is limited by hostname allowlisting and redirect revalidation; no DNS pinning is configured. Deploy source fetching behind an egress policy if threat model requires stronger SSRF resistance.
+3. Deterministic language/polarity/field checks are not general semantic entailment. Material claims still need human review or a separately validated semantic verification layer that cannot override source provenance.
+4. The 38 fixtures are finite and attacker behavior is unbounded. Add fuzzing and new attack fixtures as issues are found.
+5. Publisher domain allowlists do not prove article independence/ownership. Syndicated articles may not be independent corroboration.
+6. No live external provider or production Cloud Run test was performed for this report.
 
-### Quant pipeline leakage controls
 
-- Training rows are purged so the full 20-session forward label ends before the test fold.
-- A separate calibration maturity gate now prevents prior OOS labels being used before their full 20-session outcome horizon is known.
-- The final 30% temporal evaluation window is not used for model selection; selection uses only the first 70% of distinct OOS dates.
+## Translation and speech data handling
 
-## Deterministic regression results
-
-- `lib/redteam.ts`: 100 deterministic cases, **100/100 passed** through the locally executed project-function harness.
-- `tests/verify.test.ts`: 15/15 verifier tests passed through a local assertion adapter.
-- These harnesses bypass unavailable third-party packages where irrelevant to deterministic code paths. They are not equivalent to running the full npm/Vitest suite, a fuzz campaign, external penetration test or live provider integration tests.
-
-## Residual risks / incomplete controls
-
-1. Deterministic lexical and polarity checks do not prove full semantic entailment.
-2. Explanatory prose from agents is not fully converted into atomic claims and exhaustively verified.
-3. The isolated LLM quarantine judge is advisory and not a security boundary.
-4. Publisher-name counts do not prove independent ownership, article authenticity or source-level corroboration.
-5. PDF filing extraction is not implemented in live primary-source matching.
-6. Runtime feed state, verified shocks, caches and metrics remain process-local; they are not durable/shared across Cloud Run instances.
-7. Distributed rate limiting, persistent multi-instance state, external security review and live deployment checks remain absent.
-8. Google Translate and unofficial Edge Read Aloud requests send text to third-party services; do not submit confidential account information.
-9. The 100-case suite is a regression corpus, not evidence of zero leakage against arbitrary or novel attacks.
-10. Full npm tests/build were not executable because registry DNS failed (`EAI_AGAIN`).
-
-## Security conclusion
-
-The deterministic trust boundary is materially stricter than the baseline, but this is not a production security certification. The project should be presented as a research/education paper-trading prototype with explicit data and verification limitations.
+The translation route masks citation IDs, source tickers, numeric values, currencies, dates, units and core financial terms before sending briefings to a public translation endpoint. The TTS route is server-side, applies markdown/URL/citation sanitization, body-size limits, chunk caps and request rate limiting. Do not pass private client/account information to either third-party service. Browser speech synthesis remains the fallback.

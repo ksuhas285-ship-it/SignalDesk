@@ -1,15 +1,101 @@
 {
-  "generated_at": "2026-12-10",
-  "quant_recalculation": {
-    "execution_seconds_approx": 6.84,
-    "python": "Python 3.13 environment",
-    "oos_observations": 4845,
-    "folds": 13,
-    "note": "Measured wall-clock time for scripts/quant.py on the packaged historical snapshot in this container; not production API latency."
+  "test_type": "allocator regression using explicit synthetic test candidates; not a forecast output",
+  "positions": 8,
+  "invested_pct": 65.43,
+  "cash_pct": 34.57,
+  "historical_risk": {
+    "sample_size": 495,
+    "start_date": "2024-12-10",
+    "end_date": "2026-12-09",
+    "annualized_volatility_pct": 8.24,
+    "historical_var_95_daily_pct": 0.83,
+    "historical_var_99_daily_pct": 1.2,
+    "historical_cvar_95_daily_pct": 1.08,
+    "historical_cvar_99_daily_pct": 1.47,
+    "parametric_var_95_daily_pct": 0.85,
+    "parametric_var_99_daily_pct": 1.21,
+    "parametric_cvar_95_daily_pct": 1.07,
+    "parametric_cvar_99_daily_pct": 1.38,
+    "historical_max_drawdown_pct": 11.67,
+    "annualized_sharpe_zero_risk_free": 0.04,
+    "risk_free_rate_assumption": 0,
+    "return_methodology": "buy_and_hold_fixed_shares_cash_zero_return",
+    "status": "available"
   },
-  "runtime_api_p50_ms": null,
-  "runtime_api_p95_ms": null,
-  "llm_cost_usd": null,
-  "cache_hit_rate": null,
-  "note": "HTTP latency, production cache hit rate, memory usage and live LLM cost require a running Next.js server and provider credentials. They were not inferred from source code. The local deterministic safe-mode model cost is zero when no LLM provider is configured."
+  "stress_tests": [
+    {
+      "id": "STRESS-01",
+      "name": "RBI +100 bps Rate Hike Shock",
+      "description": "Illustrative monetary-tightening scenario affecting Banking, Finance and Auto multiples.",
+      "market_shock_pct": -6.5,
+      "portfolio_pnl_pct": -4.17,
+      "portfolio_pnl_inr": -41700,
+      "max_drawdown_breached": false,
+      "worst_holding": "HDFCBANK"
+    },
+    {
+      "id": "STRESS-02",
+      "name": "Global IT & Export Demand Slump",
+      "description": "Illustrative US/EU enterprise spending slowdown affecting Indian exporters.",
+      "market_shock_pct": -5,
+      "portfolio_pnl_pct": -3.25,
+      "portfolio_pnl_inr": -32500,
+      "max_drawdown_breached": false,
+      "worst_holding": "INFY"
+    },
+    {
+      "id": "STRESS-03",
+      "name": "Crude Oil +30% Supply Shock",
+      "description": "Illustrative oil-price increase affecting CAD and margin-sensitive sectors.",
+      "market_shock_pct": -8,
+      "portfolio_pnl_pct": -4.1,
+      "portfolio_pnl_inr": -41000,
+      "max_drawdown_breached": false,
+      "worst_holding": "HDFCBANK"
+    },
+    {
+      "id": "STRESS-04",
+      "name": "Sharp Liquidity Drawdown",
+      "description": "Illustrative broad-market selloff with increased cross-sector correlation.",
+      "market_shock_pct": -14,
+      "portfolio_pnl_pct": -7.51,
+      "portfolio_pnl_inr": -75100,
+      "max_drawdown_breached": false,
+      "worst_holding": "HDFCBANK"
+    }
+  ],
+  "guardrails": {
+    "max_single_position_pct": 15,
+    "max_sector_pct": 35,
+    "min_cash_buffer_pct": 20,
+    "max_drawdown_limit_pct": 12,
+    "all_passed": true,
+    "checks": [
+      {
+        "rule": "Single Position Cap (≤ 15.0%)",
+        "status": "Max 10.8%",
+        "ok": true
+      },
+      {
+        "rule": "Sector Concentration Cap (≤ 35.0%)",
+        "status": "Max 26.0%",
+        "ok": true
+      },
+      {
+        "rule": "Minimum Cash Liquidity Buffer (≥ 20.0%)",
+        "status": "34.6% Cash",
+        "ok": true
+      },
+      {
+        "rule": "Worst Illustrative Stress Loss (≤ 12.0%)",
+        "status": "7.51%",
+        "ok": true
+      },
+      {
+        "rule": "Historical Maximum Drawdown (≤ 12.0%)",
+        "status": "11.67% observed",
+        "ok": true
+      }
+    ]
+  }
 }

@@ -1,89 +1,51 @@
-import type { SupportedLanguage } from './translate';
-
+export const VOICE_MAP = {
+  en: { female: 'en-IN-NeerjaNeural', male: 'en-IN-PrabhatNeural', locale: 'en-IN' },
+  hi: { female: 'hi-IN-SwaraNeural', male: 'hi-IN-MadhurNeural', locale: 'hi-IN' },
+  kn: { female: 'kn-IN-SapnaNeural', male: 'kn-IN-GaganNeural', locale: 'kn-IN' },
+  mr: { female: 'mr-IN-AarohiNeural', male: 'mr-IN-ManoharNeural', locale: 'mr-IN' },
+} as const;
+export type SpeechLanguage = keyof typeof VOICE_MAP;
 export type VoiceGender = 'female' | 'male';
-export type SpeechSpeed = '0.9' | '1.0' | '1.15';
 
-export const VOICE_MAP: Record<SupportedLanguage, Record<VoiceGender, string>> = {
-  en: { female: 'en-IN-NeerjaNeural', male: 'en-IN-PrabhatNeural' },
-  hi: { female: 'hi-IN-SwaraNeural', male: 'hi-IN-MadhurNeural' },
-  kn: { female: 'kn-IN-SapnaNeural', male: 'kn-IN-GaganNeural' },
-  mr: { female: 'mr-IN-AarohiNeural', male: 'mr-IN-ManoharNeural' },
-};
-
-export function sanitizeSpeechText(value: string): string {
-  return value
+export function sanitizeSpeechText(input: string): string {
+  return input
+    .replace(/\[(?:DOC-)?[A-Z0-9][A-Z0-9-]{2,}\]/gi, ' cited source ')
+    .replace(/https?:\/\/\S+/gi, ' ')
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/https?:\/\/\S+|www\.\S+/gi, ' ')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[DOC-[A-Z0-9_-]+\]/gi, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-    .replace(/[*_~>|]/g, ' ')
-    .replace(/&/g, ' and ')
-    .replace(/[<>]/g, ' ')
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ' ')
-    .replace(/\bbps\b/gi, 'basis points')
+    .replace(/[`*_>#|]/g, ' ')
+    .replace(/\b(bps?)\b/gi, 'basis points')
     .replace(/\bYoY\b/gi, 'year on year')
     .replace(/\bQoQ\b/gi, 'quarter on quarter')
-    .replace(/₹\s?(?=\d)/g, 'Rupees ')
-    .replace(/\s+([,.;!?])/g, '$1')
-    .replace(/\s{2,}/g, ' ')
+    .replace(/₹\s?/g, 'Rupees ')
+    .replace(/\$\s?/g, 'US dollars ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
-export function splitSpeechChunks(value: string, maxChars = 450): string[] {
-  const text = sanitizeSpeechText(value);
+export function chunkSpeechText(input: string, maxLength = 450): string[] {
+  const text = sanitizeSpeechText(input);
   if (!text) return [];
-  // Split on sentence punctuation, but never on a decimal point (for example, 12.5%).
-  const sentences: string[] = [];
-  let sentenceStart = 0;
-  for (let index = 0; index < text.length; index += 1) {
-    const punctuation = text[index];
-    if (punctuation !== '.' && punctuation !== '!' && punctuation !== '?' && punctuation !== '।') continue;
-    if (punctuation === '.' && /\d/.test(text[index - 1] ?? '') && /\d/.test(text[index + 1] ?? '')) continue;
-    if (index + 1 < text.length && !/\s/.test(text[index + 1])) continue;
-    const sentence = text.slice(sentenceStart, index + 1).trim();
-    if (sentence) sentences.push(sentence);
-    sentenceStart = index + 1;
-    while (sentenceStart < text.length && /\s/.test(text[sentenceStart])) sentenceStart += 1;
-  }
-  const remainder = text.slice(sentenceStart).trim();
-  if (remainder) sentences.push(remainder);
+  const sentences = text.match(/[^.!?।]+[.!?।]?/g)?.map((part) => part.trim()).filter(Boolean) ?? [text];
   const chunks: string[] = [];
   let current = '';
   for (const sentence of sentences) {
-    const candidate = current ? `${current} ${sentence}` : sentence;
-    if (candidate.length <= maxChars) {
-      current = candidate;
+    if (sentence.length > maxLength) {
+      if (current) { chunks.push(current); current = ''; }
+      let remaining = sentence;
+      while (remaining.length > maxLength) {
+        let split = remaining.lastIndexOf(' ', maxLength);
+        if (split < maxLength * 0.55) split = maxLength;
+        chunks.push(remaining.slice(0, split).trim());
+        remaining = remaining.slice(split).trim();
+      }
+      if (remaining) current = remaining;
       continue;
     }
-    if (current) chunks.push(current);
-    if (sentence.length <= maxChars) {
+    const next = current ? `${current} ${sentence}` : sentence;
+    if (next.length > maxLength && current) {
+      chunks.push(current);
       current = sentence;
-    } else {
-      const words = sentence.split(/\s+/);
-      current = '';
-      for (const word of words) {
-        if (word.length > maxChars) {
-          if (current) chunks.push(current);
-          current = '';
-          for (let offset = 0; offset < word.length; offset += maxChars) {
-            const part = word.slice(offset, offset + maxChars);
-            if (part.length === maxChars) chunks.push(part);
-            else current = part;
-          }
-          continue;
-        }
-        const next = current ? `${current} ${word}` : word;
-        if (next.length > maxChars && current) {
-          chunks.push(current);
-          current = word;
-        } else {
-          current = next;
-        }
-      }
-    }
+    } else current = next;
   }
   if (current) chunks.push(current);
   return chunks;

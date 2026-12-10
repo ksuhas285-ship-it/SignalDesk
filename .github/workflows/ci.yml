@@ -2,37 +2,52 @@ name: SignalDesk CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, institutional-upgrade]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+      NEXT_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Install optional neural voice runtime
-        run: npm run install:voice
-        continue-on-error: true
-      - run: npm run lint
-      - run: npm test
-      - run: npm run redteam
-      - run: npm run build
-
-      - name: Set up Python quant validation
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install quant dependencies
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Install quantitative dependencies
         run: python -m pip install -r requirements.txt
-      - name: Validate Python and quant report
+      - name: Lint
+        run: npm run lint
+      - name: Unit and integration tests
+        run: npm test
+      - name: Red-team suite
+        run: npm run redteam
+      - name: Python syntax and deterministic tests
         run: |
           python -m py_compile scripts/*.py
-          python scripts/quant.py
           python scripts/test_quant.py
-          python scripts/sync_docs.py
+      - name: Recalculate quantitative evaluation
+        run: |
+          python scripts/quant.py
+          mkdir -p reports
+          cp data/calibration.json reports/forecast_evaluation.json
+      - name: Production build
+        run: npm run build

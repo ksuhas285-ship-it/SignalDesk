@@ -1,27 +1,33 @@
-FROM node:22-bookworm-slim AS deps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-# Optional Edge neural voice client is fetched separately because the upstream package
-# restricts package-manager lifecycle scripts. Keep scripts disabled for this install.
-RUN npm install --no-save --no-package-lock --ignore-scripts msedge-tts@2.1.1 || echo "Optional neural voice package unavailable; browser speech fallback remains enabled"
-
-FROM node:22-bookworm-slim AS builder
+FROM node:22-bookworm-slim AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-COPY --from=deps /app/node_modules ./node_modules
+
+FROM base AS dependencies
+COPY package.json package-lock.json ./
+RUN npm ci
+# msedge-tts is intentionally optional and installed at an exact version.
+# Its upstream preinstall hook enforces pnpm; scripts are disabled because the
+# runtime wrapper only needs its published JS and declared dependencies.
+RUN npm run install:voice
+
+FROM dependencies AS builder
 COPY . .
 RUN npm run build
 
-FROM node:22-bookworm-slim AS runner
-WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-RUN groupadd --system --gid 1001 nextjs && useradd --system --uid 1001 --gid nextjs nextjs
-COPY --from=builder --chown=nextjs:nextjs /app/public ./public
-COPY --from=builder --chown=nextjs:nextjs /app/.next ./.next
-COPY --from=builder --chown=nextjs:nextjs /app/node_modules ./node_modules
-COPY --from=builder --chown=nextjs:nextjs /app/package.json ./package.json
-COPY --from=builder --chown=nextjs:nextjs /app/data ./data
-USER nextjs
+FROM base AS runner
+ENV NODE_ENV=production
+ENV PORT=8080
+ENV HOSTNAME=0.0.0.0
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/next.config.ts ./next.config.ts
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/app ./app
+COPY --from=builder /app/components ./components
+COPY --from=builder /app/lib ./lib
+COPY --from=builder /app/data ./data
+COPY --from=builder /app/reports ./reports
+USER node
 EXPOSE 8080
-CMD ["sh", "-c", "./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-8080}"]
+CMD ["node_modules/.bin/next", "start", "--hostname", "0.0.0.0", "--port", "8080"]

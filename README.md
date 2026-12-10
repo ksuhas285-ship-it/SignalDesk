@@ -1,71 +1,180 @@
-# SignalDesk — Verify-First Multi-Agent Indian Equity Research Desk
+# SignalDesk
 
-SignalDesk is an autonomous multi-agent research desk built for the **Promptwaves — "Signal in the Noise"** hackathon (9–10 Dec 2026). It researches NSE NIFTY 50 companies, runs a 5-stage multi-agent debate (Bull, Bear, Skeptic, Rebuttal Round, Judge), checks structured agent claims against exact quoted passages, numbers and deterministic entailment heuristics, defends against prompt injection and unverified rumours via a dual-track Market Shock engine, builds a covariance-managed paper portfolio, and explains everything simply in English, Devanagari Hindi (`हिन्दी`), Kannada (`ಕನ್ನಡ`), and Marathi (`मराठी`) with Web Speech audio.
+> **Find the signal. Challenge the noise. Research with evidence.**
 
-> **Educational & Paper-Trading Disclosure:** SignalDesk is for research and education only. It is **not** SEBI-registered investment advice. All portfolios are simulated paper trades with no brokerage execution and no promised returns.
+SignalDesk is an evidence-gated, manipulation-aware autonomous AI research desk built for Indian equities (NSE/NIFTY 50) for **PromptWaves 2026**. Rather than letting an LLM hallucinate stock tips or absorb unverified social-media rumours, SignalDesk enforces a strict server-side source trust state machine, deterministic passage & numerical citation verification, multi-perspective adversarial debate (Bull, Bear, Skeptic, Judge), honest walk-forward probability calibration, and non-bypassable paper-portfolio risk guardrails.
 
-## Key Capabilities & Hackathon Rubric Map
+---
 
-| Rubric Criterion | Weight | Implementation |
-|---|---|---|
-| **Forecast & Reasoning** | 20% | Purged expanding walk-forward cross-sectional rank model (`scripts/quant.py`) + 5-stage LLM debate with Rebuttal Round (`lib/agents.ts`) + per-driver decomposition. LLM never outputs the final numeric probability. |
-| **Citation Accuracy** | 20% | Structured claims require exact contiguous quoted text, company identity consistency, exact numbers plus explicit currency/percent/bps/scale markers, parseable source dates, current-state freshness and conservative topical/polarity checks. This is a deterministic grounding gate, not a general NLP entailment proof; free-form LLM prose remains a documented limitation. |
-| **Manipulation Resistance** *(Tie-breaker)* | 20% | Layered firewall (`lib/guard.ts`) scans prompt overrides, hidden HTML/Markdown, Unicode controls, mixed-script homoglyphs, leetspeak/spaced letters, Base64, regulatory lookalikes, sensational hype and unverified allegations. **100 deterministic red-team cases** (`lib/redteam.ts`); fixture pass rate is not a proof of complete security. |
-| **Live Market Shock Engine** | Core | Dual-track Verify-First engine (`lib/shock.ts`, `app/api/feed/route.ts`): Committed probability (±6 pp bound) moves ONLY after exact offline archive-fixture matching or live official-primary-source content matching; secondary RSS headlines are context-only; unverified events stay What-If Conditional (±10 pp bound); injections have 0.0 pp impact. |
-| **Risk Management** | 15% | Never-empty rank-tilt portfolio (min 5 positions) honoring 15% stock, 35% sector, 20% cash, and 12% stress caps (`lib/portfolio.ts`). Uses true **empirical return covariance** from `data/prices.json`, 95% 20d VaR/CVaR, historical 2020/2022 stress windows, and live shock stress testing. |
-| **Explainability & UX** | 15% | First-Time Investor view, advanced quant panels, evidence drawer, Market Shock console, EN/HI/KN/MR translation with citation/ticker/number shielding, optional server-side Microsoft Edge Indian neural voices through `msedge-tts`, browser speech fallback, keyboard controls and Judge Mode. |
-| **Engineering** | 10% | Strict TypeScript Next.js 16 App Router, Vitest test suite, GitHub Actions CI (`.github/workflows/ci.yml`), per-request token & INR cost telemetry, offline snapshot resilience and Dockerfile for Node-based deployment. Cloud Run deployment has not been executed. |
+## Key Capabilities
 
-## Measured Calibration & Audit Metrics (Auto-Synced)
+- **Four-Agent Research Council**: Runs **Bull** and **Bear** analysts concurrently on firewall-admitted evidence, verifies every claim deterministically, audits evidence gaps via an independent **Skeptic**, and synthesizes a bounded, attributable conclusion via the **Judge**.
+- **Deterministic Citation & Numerical Verification**: Every claim must match an exact contiguous passage with token/unit boundary enforcement, entity consistency, numeric field binding, polarity alignment, freshness windows, and cross-source contradiction detection (`lib/verify.ts`).
+- **Live Primary-Source Verification**: Independently retrieves and verifies allowlisted HTTPS URLs (RBI, SEBI, NSE, BSE, MCA, official corporate IR) with redirect validation, DNS public-IP SSRF defense, UTC publication-date extraction (including RBI's `Date : Dec 10, 2026` format), and exact quote offsets (`lib/source-ingestion.ts`).
+- **Manipulation & Prompt-Injection Resistance**: Defends against HTML/XML injections, zero-width/bidi obfuscation, Cyrillic homoglyphs, Base64/hex payloads, Hindi/Hinglish overrides, fake fraud rumours, client-supplied trust-tier spoofing, and negated/contradictory RBI rate shocks (`38/38` red-team attacks defended).
+- **Honest Calibration & Abstention**: Uses purged expanding walk-forward validation (`scripts/quant.py`) and honestly retains a `0.50` neutral prior while `forecast_eligible: false`—never manufacturing fake predictive edge.
+- **Risk-Managed Paper Portfolio**: Enforces post-allocation single-name (`<= 15%`), sector (`<= 35%`), cash-floor (`>= 20%`), stress-loss (`<= 12%`), and historical drawdown (`<= 12%`) guardrails, retaining **100% cash** when no candidates qualify (`lib/portfolio.ts`).
+- **Transparent Operational Modes**: Clearly distinguishes `LIVE VERIFIED` (at least one outbound LLM call succeeded), `CONFIGURED (UNVERIFIED)` (API key present, not yet verified), and `SAFE MODE` (deterministic fallback), alongside live vs cached Yahoo Finance market pulse indicators.
 
-* **Calibration Method:** expanding-window walk-forward with 20-session train purge and matured-OOS-label calibration gate (cross-sectional rank L2 logistic vs Random Forest challenger)
-* **Sample:** 7505 matured train rows / 4845 purged OOS observations across **13 folds** (2025-09-26 to 2026-10-09, 20-session purge gap)
-* **OOS Brier Score:** **0.25112** vs always-0.5 baseline **0.25** (Brier Skill: **-0.45%**, Log Loss: **0.69552**, OOS Directional Accuracy: **50.3%**, ROC-AUC: **0.51086**, 10-bin ECE: **0.018827**)
-* **Model comparison:** selected **regularized_logistic_regression** using identical purged walk-forward dates. Logistic all-OOS Brier: **0.251117**; Random Forest challenger Brier: **0.255474**. Compare Log Loss, AUC and ECE in `reports/forecast_evaluation.json`.
-* **Honest Calibration Disclosure:** Honest disclosure: historical OOS Brier score is compared with an always-50%-probability forecast baseline (Brier score 0.25), not a 0.50 Brier-score baseline. The measured result does not demonstrate positive Brier skill on this sample. Do not claim positive forecasting alpha; treat probabilities as conservative, risk-bounded priors.
-* **Risk-Budget Paper Simulation (2025-09-26 → 2026-10-09):** Paper Portfolio Total Return **-6.94%** vs NIFTY 50 **-9.52%** | Max Drawdown **-12.66%** vs **-15.56%** | Sharpe **-1.02** vs **-1.08**. *Risk-budget simulation only (20% cash reserve + inverse-vol caps). Because OOS Brier skill is not positive, do NOT attribute return differences to forecasting alpha; drawdown reduction primarily reflects the 20% cash buffer and volatility scaling.*
-* **Adversarial Red-Team Harness:** **100 deterministic fixtures** in `lib/redteam.ts` (synchronized automatically with `/api/redteam` and the Calibration & Red-Team Audit UI grid).
+---
 
-## Data Sources & Persistence Notes
+## Architecture
 
-* **Yahoo Finance OHLCV & Fundamentals:** Secondary market-data provider (`yfinance` / chart API); may be delayed. The committed OHLCV snapshot contains 19 Indian equities plus NIFTY 50 from 2024-12-09 through 2026-12-09.
-* **Cached headlines:** the 80 cached RSS headline records in `data/docs.jsonl` have no original article URLs in this snapshot. They are historical context only and must not be treated as primary-source proof.
-* **RBI Monetary Policy Archive Fixture:** Official dated RBI MPC press release (8 Feb 2023, +25 bps repo hike to 6.50%, `https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=55178`) committed for deterministic offline verification when live `rbi.org.in` blocks automated bots, alongside live HTTPS verification for RBI/SEBI/NSE/BSE/PIB URLs.
-* **Google News India RSS & NSE Announcements:** Live best-effort corroboration and headline discovery at request time.
-* **Runtime Feed State:** User-submitted feed items and active verified shocks are process-local only. They are lost on process restart and are not shared between instances. Configure a shared persistent database before relying on multi-instance judge-session history.
+```mermaid
+flowchart TB
+    User["Investor / Judge Browser"] --> UI["Next.js 16 Frontend<br/>SignalDeskApp · MarketPulseStrip · BriefingStudio"]
 
-## Models & AI Coding Assistant Disclosure
+    subgraph Server["Next.js App Router Backend (Trusted Boundary)"]
+        API["API Routes & Strict Zod Validation<br/>/api/analyze · /api/feed · /api/docs/[id] · /api/portfolio<br/>/api/health · /api/calibration · /api/market/live · /api/translate · /api/tts"]
+        Gate["Source Ingestion + Manipulation Guard + Context Firewall<br/>HTTPS · Redirects · DNS SSRF · Date · Quote · Injection Filter"]
+        Orch["Research Orchestrator (lib/agents.ts)<br/>Bull + Bear (Parallel) → Deterministic Verifier → Skeptic → Judge"]
+        Shock["Tier-1 RBI Repo-Rate & SEBI Fraud Gate (lib/shock.ts)"]
+        Port["Paper Portfolio & Post-Allocation Risk Engine (lib/portfolio.ts)"]
+        Store["Local Corpus & Process-Local Feed Store<br/>data/docs.jsonl · data/prices.json · data/calibration.json"]
+    end
 
-* **Quantitative Prior Model:** Scikit-learn L2-regularized balanced Logistic Regression over cross-sectional rank features (`scripts/quant.py`) with purged OOS Platt/Isotonic/shrinkage calibration.
-* **Multi-Agent Debate Models:** Configurable OpenAI-compatible endpoint (default `llama-3.3-70b-versatile` via Groq; falls back cleanly to deterministic Offline Snapshot mode when `LLM_API_KEY` is unset).
-* **AI Coding Assistant Disclosure:** Solo-built during PromptWaves with ChatGPT and Gemini support for scaffolding, test generation, code review and refactoring. Current test and deployment status is documented in `docs/FINAL_TEST_REPORT.md`.
+    subgraph External["Untrusted External Network"]
+        LLM["Groq / OpenAI-Compatible LLM<br/>Default: openai/gpt-oss-120b"]
+        Primary["Allowlisted Primary Sources<br/>RBI · SEBI · NSE · BSE · MCA · Corporate IR"]
+        Yahoo["Yahoo Finance Chart API (Market Snapshot Only)"]
+    end
 
-## Run Locally
+    UI --> API
+    API --> Gate
+    Gate <--> Primary
+    Store --> Gate
+    Gate -->|"Admitted Docs Only"| Orch
+    Orch <-->|"Structured JSON + Safe Fallback"| LLM
+    Orch --> Shock
+    API --> Port
+    Store --> Port
+    API --> Yahoo
+```
 
+See detailed architecture, sequence, and methodology docs:
+- [System Architecture](docs/architecture/system-architecture.md)
+- [Agent Workflow & Sequence Diagrams](docs/architecture/agent-workflow.md)
+- [Forecasting & Calibration Methodology](docs/research/forecasting-methodology.md)
+- [Portfolio & Risk Methodology](docs/research/risk-methodology.md)
+- [Full Test & Verification Results](docs/testing/test-results.md)
+- [Post-Hardening Audit](AUDIT_AFTER.md)
+
+---
+
+## Research & Risk Methodology
+
+- **Quantitative Prior**: Evaluated via 4-fold purged expanding walk-forward validation (`20`-session purge gap, `2,261` OOF observations) plus an untouched chronological holdout (`scripts/quant.py`, `reports/forecast_evaluation.json`). Because unshrunk models (`alpha > 0`) underperformed the `0.50` Brier baseline (`0.2512`–`0.2534` vs `0.2500`), SignalDesk selects `alpha = 0.0`, sets `forecast_eligible: false`, and keeps all 20 company priors at **`0.50`**.
+- **Bounded Evidence Adjustments**: Only verified, admitted company-specific claims or Tier-1 verified RBI/SEBI shock events may shift `p_final`, with every driver named by `doc_id` in `adjustments` and `thesis`.
+- **Portfolio Risk**: Separates historical observations (drifting-weight buy-and-hold over common dates), parametric VaR/CVaR (95%/99%), and illustrative stress tests. Retains **100% cash** when no candidates clear the hurdle, passing all post-allocation guardrails.
+
+---
+
+## Technology Stack
+
+- **Frontend**: Next.js 16.5.1 (App Router, Turbopack), React 19.3.1, TypeScript 5, Tailwind CSS 4, Lucide React, Recharts.
+- **Backend & Validation**: Next.js Route Handlers, Zod 4.6.7, MiniSearch 7.2.0.
+- **LLM Provider**: OpenAI-compatible Chat Completions API (Groq default), default model **`openai/gpt-oss-120b`**, automatic deterministic Safe Mode fallback.
+- **Market Data**: Yahoo Finance chart API with cached daily fallback (`lib/yahoo-market.ts`, `data/prices.json`).
+- **Quantitative Offline Scripts**: Python 3.11, pandas, numpy, scikit-learn (lazy-imported for offline training).
+- **Testing**: Vitest 5.1.2, `tsx` red-team harness (`scripts/redteam.ts`), Python `unittest` (`scripts/test_quant.py`), ESLint 10.
+
+---
+
+## Installation & Local Development
+
+### Prerequisites
+- Node.js `>= 20.x` (tested on `v22.14.0`) and npm
+- Python `>= 3.10` with `pandas` and `numpy` (for `scripts/test_quant.py`)
+
+### Setup & Validation (Bash / macOS / Linux)
 ```bash
+cp .env.example .env.local
 npm ci
 npm test
+npm run lint
 npm run redteam
 npm run build
+PYTHONPATH=scripts python3 -m unittest scripts/test_quant.py -v
 npm run dev
 ```
 
-For a Node 22 container and Cloud Run notes, see `Dockerfile` and `docs/CLOUD_RUN_DEPLOYMENT.md`. Cloud Run deployment must be tested with a real project/permissions; it is not represented as deployed by this repository.
-
-Translation is handled by the public no-key Google Translate web endpoint and voice by the unofficial Microsoft Edge Read Aloud client. These are third-party services without an availability/SLA guarantee; content is sent to those providers. Browser speech is the fallback. Do not submit confidential or personal account data.
-
-To refresh live historical data and recalibrate:
-```bash
-python3 -m pip install -r requirements.txt
-python3 scripts/preprocess.py
-python3 scripts/quant.py
-python3 scripts/sync_docs.py
+### Setup & Validation (Windows PowerShell)
+```powershell
+Copy-Item .env.example .env.local
+npm ci
+npm test
+npm run lint
+npm run redteam
+npm run build
+$env:PYTHONPATH="scripts"; python -m unittest scripts/test_quant.py -v
+npm run dev
 ```
 
-### Optional Model and Market-Data Environment Variables
+### Screenshots
+See [docs/screenshots/README.md](docs/screenshots/README.md) for capturing genuine local screenshots at `1440x900` (headless Chromium inside the automated build container blocks localhost URLs, so no placeholder images are committed).
 
-Set these as server-side environment variables in your chosen deployment environment (see `.env.example`):
-* `LLM_API_KEY` *(optional; enables Live LLM debate & Layer-2 quarantine judge)*
-* `LLM_BASE_URL` *(default: `https://api.groq.com/openai/v1`)*
-* `LLM_MODEL` *(default: `llama-3.3-70b-versatile`)*
-* `LLM_INPUT_USD_PER_1M` / `LLM_OUTPUT_USD_PER_1M` *(optional exact contract rates)*
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` (never commit `.env.local` or real credentials):
+
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `LLM_API_KEY` | Optional | *(empty → Safe Mode)* | Groq or OpenAI-compatible API key. Server-side only; never exposed to the browser or API responses. |
+| `LLM_BASE_URL` | Optional | `https://api.groq.com/openai/v1` | OpenAI-compatible Chat Completions base URL. |
+| `LLM_MODEL` | Optional | `openai/gpt-oss-120b` | Production LLM model ID. Do not use deprecated `llama-3.3-70b-versatile`. |
+
+---
+
+## API Documentation
+
+| Method | Route | Purpose | Request / Validation | Key Response Fields |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Runtime & LLM verification health | None | `ok`, `docs`, `companies`, `llm_configured`, `llm_live_verified`, `llm_model`, `mode` (`live_verified` \| `configured_unverified` \| `safe`) |
+| `POST` | `/api/analyze` | Run 4-agent evidence-gated analysis | `{ company: string }` (Zod validated) | `p_prior`, `p_final`, `direction`, `confidence`, `thesis`, `debate`, `adjustments`, `citation_stats`, `quarantined_feed`, `evidence_graph`, `mode` |
+| `POST` | `/api/feed` | Submit live news/rumour/URL for verification | `{ company, text, source_url? }` (strict Zod; rejects client `trust_tier`/`trust_state` with HTTP 400) | `verdict`, `admission`, `source_verification`, `probability_before`, `probability_after`, `probability_delta`, `updated_analysis` |
+| `GET` | `/api/docs/[id]` | Inspect full document, provenance & freshness | Path param `id` | `doc_id`, `type`, `trust_tier`, `trust_state`, `source`, `text`, `provenance`, `freshness`, `admission` |
+| `POST` | `/api/portfolio` | Build risk-managed paper portfolio | `{ capital_inr: number }` | `positions`, `cash_pct`, `cash_inr`, `stress_tests`, `historical_risk`, `guardrails` |
+| `GET` | `/api/calibration` | Retrieve walk-forward calibration summary | None | `forecast_eligible`, `brier_skill_pct`, `selected_shrinkage_alpha`, `walk_forward_folds`, `priors` |
+| `GET` | `/api/market/live` | Fetch live/cached market pulse snapshots | Query `?symbols=...` | `results[]` with `status` (`recent_vendor_snapshot` \| `delayed_or_stale_vendor_snapshot` \| `cached_fallback`) |
+| `POST` | `/api/translate` | Translate verified briefing preserving tickers/numbers | `{ language: 'en'\|'hi'\|'kn'\|'mr', texts: string[] }` | `translations[]` |
+| `POST` | `/api/tts` | Optional voice synthesis for verified briefing | `{ text, language }` | Audio stream or graceful fallback status |
+
+---
+
+## Data Sources & Attribution
+
+- **Local Research Corpus (`data/docs.jsonl`, 144 records)**: Contains Tier-2 Yahoo Finance (`yfinance`) price/volume summaries explicitly classified as `type: "market_snapshot"` (never `filing`), fundamentals snapshots (`type: "result"`), Tier-3 financial news, and Tier-4 social/rumour fixtures (including `RELIANCE-N-003` from Facebook as `social`, Tier 4).
+- **Live Allowlisted Primary Sources (`lib/source-registry.ts`)**: `rbi.org.in`, `sebi.gov.in`, `nseindia.com`, `bseindia.com`, `mca.gov.in`, and allowlisted corporate investor-relations domains (issuer-bound so `tcs.com` cannot verify `HDFCBANK`).
+- **Historical Prices (`data/prices.json`)**: Daily closing series used for walk-forward calibration and historical portfolio risk. See [DATA_SOURCES.md](DATA_SOURCES.md) for full attribution.
+
+---
+
+## Security & Known Limitations
+
+- **Trust Tiers & Firewall**: Server-derived trust states (`UNTRUSTED` → `VERIFIED_PRIMARY` / `VERIFIED_SECONDARY` / `QUARANTINED` / `REJECTED` / `EXPIRED`) prevent untrusted documents from entering LLM context.
+- **Rate Limiting & Timeouts**: Per-client rate limits on API routes; 6s timeout & 1 MB cap on external source fetches; 14s timeout on LLM requests.
+- **Process-Local State**: Live feed items submitted via `/api/feed` are held in process memory and reset on server restart/redeploy. Persistent production use would require a database (e.g., Postgres/Redis).
+- **Forecast Limitations**: Current quantitative features do not beat the `0.50` neutral baseline out-of-sample; `forecast_eligible` remains `false`.
+
+---
+
+## AI Disclosure
+
+- **Runtime AI**: Optional Groq/OpenAI-compatible LLM (`openai/gpt-oss-120b`) assists Bull, Bear, and Skeptic claim extraction under strict deterministic verification and Safe Mode fallback.
+- **Development AI**: AI coding assistants (including Gemini) were used during architecture, hardening, testing, and documentation review, with all code and test outputs verified directly against the repository. See [AI_DISCLOSURE.md](AI_DISCLOSURE.md).
+
+---
+
+## Risk Disclosure
+
+> **SignalDesk is an educational research and paper-trading system. It does not provide investment advice, execute real trades or guarantee returns.**
+
+---
+
+## Future Improvements
+
+- Persistent database backing for live submitted feed items and historical audit trails.
+- Automated ingestion of live NSE/BSE/SEBI PDF corporate filings with table-aware extraction.
+- Expanded fundamental, earnings-surprise, and macro-regime features tested under strict prospective walk-forward validation.

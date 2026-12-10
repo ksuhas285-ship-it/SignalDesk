@@ -1,59 +1,30 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { translateSegments, translateText, type SupportedLanguage } from '@/lib/translate';
-import { pruneRateLimitMap, readRequestTextLimited, RequestBodyTooLargeError } from '@/lib/read-body';
+import { consumeRateLimit, readLimitedBody, requestClientKey, RequestBodyTooLargeError } from '@/lib/rate-limit';
+import { SUPPORTED_LANGUAGES, translateFact } from '@/lib/translate';
 
 
-const schema = z.object({
-  language: z.enum(['en', 'hi', 'kn', 'mr']),
-  text: z.string().max(12_000).optional(),
-  segments: z.record(z.string(), z.string().max(12_000)).optional(),
-}).refine((value) => Boolean(value.text !== undefined || value.segments), {
-  message: 'Provide text or segments',
+const RequestSchema = z.object({
+  language: z.enum(SUPPORTED_LANGUAGES),
+  texts: z.array(z.string().max(6_000)).min(1).max(20),
+}).strict().refine((payload) => payload.texts.reduce((total, item) => total + item.length, 0) <= 16_000, {
+  message: 'Combined translation text exceeds 16,000 characters',
 });
 
-const rateWindow = new Map<string, { count: number; resetAt: number }>();
-const WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 45;
-
-function allowRequest(key: string): boolean {
-  const now = Date.now();
-  const current = rateWindow.get(key);
-  if (!current || current.resetAt <= now) {
-    pruneRateLimitMap(rateWindow);
-    rateWindow.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
-  }
-  if (current.count >= MAX_REQUESTS_PER_WINDOW) return false;
-  current.count += 1;
-  return true;
-}
-
 export async function POST(request: Request) {
-  const ipKey = (request.headers.get('x-forwarded-for') ?? 'unknown').split(',')[0].trim().slice(0, 64) || 'unknown';
-  if (!allowRequest(ipKey)) return NextResponse.json({ error: 'Translation rate limit reached. Retry shortly.' }, { status: 429 });
-
+  const rate = consumeRateLimit(`translate:${requestClientKey(request)}`, 20, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: 'Translation rate limit exceeded' }, { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } });
   try {
-    const rawBody = await readRequestTextLimited(request, 64_000);
-    let raw: unknown;
-    try { raw = JSON.parse(rawBody); }
-    catch { return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 }); }
-    const parsed = schema.safeParse(raw);
+    const raw = await readLimitedBody(request, 48_000);
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 }); }
+    const parsed = RequestSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: 'Invalid translation request', details: parsed.error.flatten() }, { status: 400 });
-    const language = parsed.data.language as SupportedLanguage;
-    if (parsed.data.segments) {
-      const totalChars = Object.values(parsed.data.segments).reduce((sum, value) => sum + value.length, 0);
-      if (totalChars > 24_000) return NextResponse.json({ error: 'Aggregate translation text exceeds 24,000 characters' }, { status: 413 });
-      const translated = await translateSegments(parsed.data.segments, language);
-      return NextResponse.json({ language, segments: translated }, { headers: { 'Cache-Control': 'no-store' } });
-    }
-    const translated = await translateText(parsed.data.text ?? '', language);
-    return NextResponse.json({ language, text: translated }, { headers: { 'Cache-Control': 'no-store' } });
+    const translations: string[] = [];
+    for (const text of parsed.data.texts) translations.push(await translateFact(text, parsed.data.language));
+    return NextResponse.json({ language: parsed.data.language, translations }, { headers: { 'X-RateLimit-Remaining': String(rate.remaining) } });
   } catch (error) {
-    if (error instanceof RequestBodyTooLargeError) return NextResponse.json({ error: error.message }, { status: 413 });
-    return NextResponse.json(
-      { error: 'Translation unavailable', message: error instanceof Error ? error.message : 'Unknown provider error' },
-      { status: 502 }
-    );
+    if (error instanceof RequestBodyTooLargeError) return NextResponse.json({ error: 'Translation payload too large' }, { status: 413 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Translation failed' }, { status: 502 });
   }
 }
