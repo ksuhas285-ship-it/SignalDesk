@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T15:27:05.147Z",
+  "generated_at": "2026-12-10T15:52:32.895Z",
   "suite": "SignalDesk deterministic red-team fixtures",
   "limitation": "Passing fixtures are regression evidence, not proof of complete security or zero attack probability.",
   "total": 38,

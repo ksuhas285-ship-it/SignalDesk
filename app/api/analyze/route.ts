@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { runCompanyAnalysis } from '@/lib/agents';
 import { getCalibrationData } from '@/lib/portfolio';

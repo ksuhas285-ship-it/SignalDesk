@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { getAllDocs } from '@/lib/search';
 import { getLlmRuntimeStatus } from '@/lib/llm';
 

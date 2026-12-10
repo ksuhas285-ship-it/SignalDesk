@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import { getCalibrationData } from '@/lib/portfolio';
 
 export async function GET() {

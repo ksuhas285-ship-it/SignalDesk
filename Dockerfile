@@ -16,7 +16,7 @@ RUN npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production
-ENV PORT=8080
+ENV PORT=10000
 ENV HOSTNAME=0.0.0.0
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
@@ -29,5 +29,5 @@ COPY --from=builder /app/lib ./lib
 COPY --from=builder /app/data ./data
 COPY --from=builder /app/reports ./reports
 USER node
-EXPOSE 8080
-CMD ["node_modules/.bin/next", "start", "--hostname", "0.0.0.0", "--port", "8080"]
+EXPOSE 10000
+CMD ["sh", "-c", "node_modules/.bin/next start --hostname 0.0.0.0 --port ${PORT:-10000}"]

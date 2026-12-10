@@ -6,26 +6,69 @@
 @import "@fontsource/jetbrains-mono/400.css";
 
 :root {
-  --sd-bg: #0B0F14;
-  --sd-surface: #121923;
-  --sd-border: #1E293B;
-  --sd-text: #E8EDF3;
-  --sd-muted: #8A97A8;
-  --sd-accent: #3DDC97;
-  --sd-warn: #F5B544;
-  --sd-danger: #FF5C5C;
+  --sd-bg: #0D1117;
+  --sd-surface: #151B23;
+  --sd-surface-2: #1A222D;
+  --sd-border: #293341;
+  --sd-border-subtle: #1D2530;
+  --sd-text: #F1F4F7;
+  --sd-muted: #A4B0BD;
+  --sd-pos: #36B886;
+  --sd-neg: #E06464;
+  --sd-warn: #DDA94B;
+  --sd-info: #58A6FF;
+}
+
+@theme inline {
+  --color-sd-bg: var(--sd-bg);
+  --color-sd-surface: var(--sd-surface);
+  --color-sd-surface-2: var(--sd-surface-2);
+  --color-sd-border: var(--sd-border);
+  --color-sd-border-subtle: var(--sd-border-subtle);
+  --color-sd-text: var(--sd-text);
+  --color-sd-muted: var(--sd-muted);
+  --color-sd-pos: var(--sd-pos);
+  --color-sd-neg: var(--sd-neg);
+  --color-sd-warn: var(--sd-warn);
+  --color-sd-info: var(--sd-info);
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
   background-color: var(--sd-bg);
   color: var(--sd-text);
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4 {
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 
 code, pre, .font-mono {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--sd-info);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
